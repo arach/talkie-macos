@@ -1,0 +1,8 @@
+{
+  "sourceCommit": "a9217dc578ec9ec3b3c3f360d554303b8b2b9405",
+  "sourcePath": "apps/macos/TalkieKit/Sources/TalkieKit/Resources/ComposeWebEditor/editor.js",
+  "sourceSHA256": "397864159c4d17b115cf78dd85770df3876a5e7927d2a5ab8aac4866eb346baf",
+  "boundary": "var uW=\"talkieEditor\"",
+  "dependencyPrefixBytes": 518158,
+  "extraction": "Remove outer IIFE opening, stop before Talkie source, append explicit exports only; dependency internals unchanged."
+}

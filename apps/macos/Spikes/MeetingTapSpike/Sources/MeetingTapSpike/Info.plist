@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>com.talkie.spike.meeting-tap</string>
+    <key>CFBundleName</key>
+    <string>MeetingTapSpike</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>TLK-039 M1 spike: measures system-audio capture via Core Audio process taps for the Talkie meeting recorder.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>TLK-039 M1 spike: records the microphone feed alongside the system-audio tap to measure cross-feed drift.</string>
+</dict>
+</plist>

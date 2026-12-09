@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "kind": "provider",
+    "adapterID": "personal.granola-export.v1",
+    "provider": "Granola",
+    "externalID": "meeting-123",
+    "originalFilename": "meeting-123.zip",
+    "importedAt": "2026-08-27T18:30:00Z"
+  },
+  "meeting": {
+    "title": "Roadmap review",
+    "startedAt": "2026-08-27T17:00:00Z",
+    "endedAt": "2026-08-27T18:00:00Z",
+    "durationSeconds": 3600,
+    "participants": [
+      {
+        "id": "alice",
+        "displayName": "Alice",
+        "email": "alice@example.com"
+      }
+    ]
+  },
+  "media": [
+    {
+      "id": "screen",
+      "kind": "video",
+      "role": "screen",
+      "path": "media/screen.mp4",
+      "mimeType": "video/mp4",
+      "durationSeconds": 3600
+    },
+    {
+      "id": "camera",
+      "kind": "video",
+      "role": "camera",
+      "path": "media/camera.mp4",
+      "mimeType": "video/mp4",
+      "durationSeconds": 3599.8
+    }
+  ],
+  "transcript": {
+    "languageCode": "en",
+    "text": "Alice: We agreed to ship the smaller slice first.",
+    "speakers": [
+      {
+        "id": "alice",
+        "displayName": "Alice"
+      }
+    ],
+    "segments": [
+      {
+        "speakerID": "alice",
+        "startSeconds": 12.4,
+        "endSeconds": 16.9,
+        "text": "We agreed to ship the smaller slice first."
+      }
+    ]
+  },
+  "notes": [
+    {
+      "kind": "summary",
+      "title": "Imported summary",
+      "markdown": "## Decision\n\nShip the smaller slice first."
+    }
+  ]
+}

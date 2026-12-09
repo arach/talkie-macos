@@ -1,0 +1,16 @@
+{
+  "name": "talkie-agent-embedded-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The agent-sessions runtime compiled into TalkieAgent's bundle with bun build --compile. Scout is a dev dependency only: sync-runtime-catalog.mjs reads its model catalog.",
+  "type": "module",
+  "dependencies": {
+    "@openscout/agent-sessions": "0.2.78"
+  },
+  "devDependencies": {
+    "@openscout/scout": "0.4.2"
+  },
+  "patchedDependencies": {
+    "@openscout/agent-sessions@0.2.78": "patches/@openscout%2Fagent-sessions@0.2.78.patch"
+  }
+}

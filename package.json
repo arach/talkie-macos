@@ -1,0 +1,35 @@
+{
+  "name": "talkie",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "private": true,
+  "description": "macOS dictation, recording, capture, and agent companion.",
+  "packageManager": "bun@1.4.0",
+  "scripts": {
+    "setup": "bun run install:server && bun run install:cli && bun run install:sdk",
+    "install:server": "(cd apps/macos/TalkieServer && bun install --frozen-lockfile --ignore-scripts)",
+    "install:cli": "(cd packages/npm/cli && bun install --frozen-lockfile --ignore-scripts)",
+    "install:sdk": "(cd packages/npm/sdk && bun install --frozen-lockfile --ignore-scripts)",
+    "build": "apps/macos/run.sh TalkieAgent Talkie --no-launch",
+    "build:clean": "apps/macos/run.sh TalkieAgent Talkie --clean --no-launch",
+    "dev": "apps/macos/run.sh TalkieAgent Talkie",
+    "launch": "apps/macos/run.sh TalkieAgent Talkie -e",
+    "app:build": "apps/macos/run.sh Talkie --no-launch",
+    "app:dev": "apps/macos/run.sh Talkie",
+    "app:launch": "apps/macos/run.sh Talkie -e",
+    "agent:build": "apps/macos/run.sh TalkieAgent --no-launch",
+    "agent:dev": "apps/macos/run.sh TalkieAgent",
+    "agent:launch": "apps/macos/run.sh TalkieAgent -e",
+    "status": "scripts/launchctl-status.sh",
+    "check": "bun run check:scripts && bun run check:package",
+    "check:scripts": "scripts/check-syntax.sh",
+    "check:package": "bun -e \"JSON.parse(await Bun.file('package.json').text()); console.log('package.json ok')\"",
+    "test": "bun run test:server && bun run test:cli",
+    "test:agent": "HUDSONKIT_WITH_VOICE=0 HUDSONKIT_WITH_TERMINAL=0 TALKIE_SKIP_LAUNCH_SERVICES_REGISTRATION=1 xcodebuild -project apps/macos/TalkieAgent/TalkieAgent.xcodeproj -scheme TalkieAgent -configuration Debug -destination 'platform=macOS' -derivedDataPath \"${TALKIE_AGENT_DERIVED_DATA_DIR:-$HOME/Library/Caches/codex-builds/talkie-macos-agent}\" -parallel-testing-enabled NO test",
+    "clean": "rm -rf build/macos",
+    "test:server": "cd apps/macos/TalkieServer && bun test",
+    "test:cli": "cd packages/npm/cli && bun test"
+  },
+  "engines": {
+    "bun": ">=1.4.0"
+  }
+}

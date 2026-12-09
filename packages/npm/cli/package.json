@@ -1,0 +1,65 @@
+{
+  "name": "@talkie/cli",
+  "version": "0.4.11",
+  "description": "Talkie CLI for macOS \u2014 voice memos, dictations, screenshots, screen clips, search, and agent workflows",
+  "type": "module",
+  "bin": {
+    "talkie": "dist/index.js"
+  },
+  "files": [
+    "README.md",
+    "src",
+    "!src/dev.ts",
+    "!src/commands/dev",
+    "dist/index.js",
+    "SKILL.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "bun run src/dev.ts",
+    "build": "bun build src/index.ts --outdir dist --target bun",
+    "prepublishOnly": "bun run build",
+    "typecheck": "tsc --noEmit",
+    "link": "bun link && ln -sf \"$(pwd)/src/dev.ts\" \"$HOME/.bun/bin/talkie-dev\""
+  },
+  "keywords": [
+    "talkie",
+    "macos",
+    "cli",
+    "voice-memos",
+    "dictation",
+    "transcription",
+    "screenshots",
+    "screen-capture",
+    "screen-clips",
+    "sqlite",
+    "ai-agent",
+    "workflows"
+  ],
+  "author": "Arach Tchoupani <arach@tchoupani.com>",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arach/talkie-macos.git",
+    "directory": "packages/npm/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/arach/talkie-macos/issues"
+  },
+  "homepage": "https://github.com/arach/talkie-macos/tree/main/packages/npm/cli#readme",
+  "engines": {
+    "bun": ">=1.0.0"
+  },
+  "os": [
+    "darwin"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "gunshi": "^0.36.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "5.9.3"
+  }
+}

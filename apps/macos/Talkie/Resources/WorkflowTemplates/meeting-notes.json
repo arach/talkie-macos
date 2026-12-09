@@ -1,0 +1,59 @@
+{
+  "name": "Meeting Notes",
+  "description": "Structured notes, decisions, and action items from a recorded meeting",
+  "icon": "person.2.wave.2",
+  "color": "indigo",
+  "maintainer": "talkie",
+  "inputs": {
+    "acceptedRecordTypes": ["meeting"],
+    "requiredAssets": ["meetingAudio"],
+    "surfaces": ["library", "memoDetail", "manual", "automation"],
+    "parameters": [
+      {
+        "key": "meetingAudio",
+        "label": "Meeting audio payload",
+        "valueType": "text",
+        "required": true,
+        "templateKey": "MEETING_AUDIO",
+        "help": "The talkie.vox.transform.meeting-audio.v1 payload for the selected meeting: transcript, speakers, turns, pauses, and capture warnings."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "type": "llm",
+      "outputKey": "structuredNotes",
+      "costTier": "balanced",
+      "systemPrompt": "You turn recorded meetings into accurate, practical notes. Be concise, preserve uncertainty, and never invent participants. You reply with a single JSON object and nothing else.",
+      "prompt": "Write meeting notes from Talkie's meeting-audio payload.\n\nMeeting title: {{TITLE}}\nPayload status: {{MEETING_STATUS}}\nSpeaker labels present in the payload: {{MEETING_SPEAKERS}}\n\nPayload:\n{{MEETING_AUDIO}}\n\nReturn ONLY a JSON object with this exact shape:\n{\n  \"summary\": \"3-5 sentences on what this meeting was about and where it landed\",\n  \"decisions\": [\"a decision the group actually settled\"],\n  \"actionItems\": [{\"text\": \"a specific thing someone will do\", \"owner\": \"speaker label or null\"}],\n  \"openQuestions\": [\"a question raised and left unanswered\"],\n  \"followUps\": [\"something to send, schedule, or confirm afterwards\"]\n}\n\nRules:\n- Every field is required; use an empty array when there is nothing to report.\n- Never invent owners, attendees, deadlines, or decisions. Omit rather than guess.\n- Speaker labels may be used ONLY when the payload status is \"diarized\"; an owner must be one of the payload's speaker labels, or null.\n- A decision is something settled, not something merely discussed.\n- `pauses` in the payload are deliberate recording pauses; content is missing there. Do not narrate across a pause as if it were continuous.\n- `warnings` in the payload describe where the recording is incomplete. Say so in the summary when it affects what was captured.",
+      "temperature": 0.2,
+      "maxTokens": 4096,
+      "topP": 0.9
+    },
+    {
+      "type": "transform",
+      "outputKey": "parsed",
+      "operation": "Extract JSON",
+      "parameters": {
+        "path": "$",
+        "fallback": "{\"summary\":\"\",\"decisions\":[],\"actionItems\":[],\"openQuestions\":[],\"followUps\":[]}"
+      }
+    },
+    {
+      "type": "llm",
+      "outputKey": "meetingNotes",
+      "costTier": "budget",
+      "prompt": "Format these structured meeting notes as clean Markdown.\n\nTitle: {{TITLE}}\nDate: {{DATE}}\n\nJSON:\n{{parsed}}\n\nUse these sections in order: Summary, Decisions, Action Items, Open Questions, Follow-ups. Omit empty sections. Render action items as checkboxes, with the owner in bold after an em dash when one is present. Add nothing that is not in the JSON.",
+      "temperature": 0.2,
+      "maxTokens": 2048,
+      "topP": 0.9
+    },
+    {
+      "type": "notification",
+      "outputKey": "notified",
+      "title": "Meeting notes ready",
+      "body": "{{TITLE}}",
+      "sound": true
+    }
+  ]
+}

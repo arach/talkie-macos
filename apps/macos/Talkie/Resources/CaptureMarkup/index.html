@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Talkie Capture Markup</title>
+  <link rel="stylesheet" href="markup.css" />
+</head>
+<body>
+  <div id="app">
+
+    <main class="bay-body">
+      <aside class="layer-rail layer-rail-left" id="layer-rail">
+        <div class="layer-rail-head">
+          <span class="layer-rail-title">· LAYERS</span>
+          <span class="layer-rail-count" id="layer-count">0</span>
+        </div>
+        <div id="layer-list"></div>
+      </aside>
+      <div class="rail-resizer" data-resize="layers" title="Drag to resize"></div>
+      <section class="canvas-wrap">
+        <canvas id="canvas" tabindex="0"></canvas>
+      <!-- Floating chrome over the canvas (Figma-style). The container is
+           click-through; each cluster takes its own pointer events. -->
+      <div class="tool-toolbar" id="tool-toolbar">
+        <div class="history-dock" aria-label="Edit history">
+      <div class="toolbar-tools history-tools" aria-label="Edit history">
+        <button type="button" class="history-btn" data-action="undo" title="Undo (⌘Z)" aria-label="Undo"><svg class="glyph" viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6 L3 4 L5 2"/><path d="M3 4 L8 4 a3 3 0 0 1 0 6 L6 10"/></svg></button>
+        <button type="button" class="history-btn" data-action="redo" title="Redo (⇧⌘Z)" aria-label="Redo"><svg class="glyph" viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6 L11 4 L9 2"/><path d="M11 4 L6 4 a3 3 0 0 0 0 6 L8 10"/></svg></button>
+      </div>
+      <button type="button" class="top-save-btn" data-action="save" title="Save markup (⌘S)">Save</button>
+        </div>
+      <div class="style-stack" id="style-stack">
+        <div class="style-group" data-group="stroke">
+          <span class="style-label">width</span>
+          <div class="style-row">
+            <button type="button" class="style-btn stroke-pick" data-style="stroke" data-value="0.5" title="0.5 px hairline"><span class="stroke-pip" style="height: 1px"></span></button>
+            <button type="button" class="style-btn stroke-pick" data-style="stroke" data-value="1" title="1 px"><span class="stroke-pip" style="height: 1px"></span></button>
+            <button type="button" class="style-btn stroke-pick active" data-style="stroke" data-value="2" title="2 px"><span class="stroke-pip" style="height: 2px"></span></button>
+            <button type="button" class="style-btn stroke-pick" data-style="stroke" data-value="3" title="3 px"><span class="stroke-pip" style="height: 3px"></span></button>
+            <button type="button" class="style-btn stroke-pick" data-style="stroke" data-value="5" title="5 px"><span class="stroke-pip" style="height: 5px"></span></button>
+          </div>
+        </div>
+
+        <span class="style-divider" aria-hidden="true"></span>
+
+        <div class="style-group arrow-only" data-group="arrow-heads">
+          <span class="style-label">heads</span>
+          <div class="style-row">
+            <button type="button" class="style-btn arrow-head" data-style="arrow-heads" data-value="none" title="No pointers">--</button>
+            <button type="button" class="style-btn arrow-head" data-style="arrow-heads" data-value="start" title="Pointer at start">&lt;-</button>
+            <button type="button" class="style-btn arrow-head active" data-style="arrow-heads" data-value="end" title="Pointer at end">-&gt;</button>
+            <button type="button" class="style-btn arrow-head" data-style="arrow-heads" data-value="both" title="Pointers at both ends">&lt;&gt;</button>
+          </div>
+        </div>
+
+        <span class="style-divider arrow-only" aria-hidden="true"></span>
+
+        <div class="style-group arrow-only" data-group="pointer-style">
+          <span class="style-label">tip</span>
+          <div class="style-row">
+            <button type="button" class="style-btn pointer-pick active" data-style="pointer-style" data-value="open" title="Open arrow">V</button>
+            <button type="button" class="style-btn pointer-pick" data-style="pointer-style" data-value="filled" title="Filled arrow">F</button>
+            <button type="button" class="style-btn pointer-pick" data-style="pointer-style" data-value="dot" title="Dot pointer">O</button>
+            <button type="button" class="style-btn pointer-pick" data-style="pointer-style" data-value="bar" title="Bar pointer">|</button>
+          </div>
+        </div>
+
+        <span class="style-divider" aria-hidden="true"></span>
+
+        <div class="style-group" data-group="color">
+          <span class="style-label">color</span>
+          <div class="style-row">
+            <button type="button" class="style-btn swatch" data-style="color" data-value="#232423" title="Ink" style="--c: #232423"></button>
+            <button type="button" class="style-btn swatch" data-style="color" data-value="#D03A1C" title="Alert" style="--c: #D03A1C"></button>
+            <button type="button" class="style-btn swatch active" data-style="color" data-value="#2F63D8" title="Accent" style="--c: #2F63D8"></button>
+            <button type="button" class="style-btn swatch" data-style="color" data-value="#12A594" title="Teal" style="--c: #12A594"></button>
+            <button type="button" class="style-btn swatch swatch-light" data-style="color" data-value="#FFFFFF" title="White" style="--c: #FFFFFF"></button>
+          </div>
+        </div>
+
+        <span class="style-divider highlighter-only" data-group="highlighter-color-divider" aria-hidden="true"></span>
+
+        <div class="style-group highlighter-only" data-group="highlighter-color">
+          <span class="style-label">marker</span>
+          <div class="style-row">
+            <button type="button" class="style-btn swatch active" data-style="highlighter-color" data-value="#FFD400" title="Yellow" style="--c: #FFD400"></button>
+            <button type="button" class="style-btn swatch" data-style="highlighter-color" data-value="#7BE066" title="Green" style="--c: #7BE066"></button>
+            <button type="button" class="style-btn swatch" data-style="highlighter-color" data-value="#FF7AB6" title="Pink" style="--c: #FF7AB6"></button>
+            <button type="button" class="style-btn swatch" data-style="highlighter-color" data-value="#7CC4FF" title="Blue" style="--c: #7CC4FF"></button>
+            <button type="button" class="style-btn swatch" data-style="highlighter-color" data-value="#FFA64D" title="Orange" style="--c: #FFA64D"></button>
+          </div>
+        </div>
+
+        <span class="style-divider text-only" data-group="font-divider" aria-hidden="true"></span>
+
+        <div class="style-group text-only" data-group="text-preset">
+          <span class="style-label">preset</span>
+          <div class="style-row">
+            <button type="button" class="style-btn text-preset active" data-style="text-preset" data-value="on-light" title="For light backgrounds">L</button>
+            <button type="button" class="style-btn text-preset" data-style="text-preset" data-value="on-dark" title="For dark backgrounds">D</button>
+            <button type="button" class="style-btn text-preset" data-style="text-preset" data-value="accent" title="Amber accent">A</button>
+            <button type="button" class="style-btn text-preset" data-style="text-preset" data-value="plain" title="Plain text">T</button>
+          </div>
+        </div>
+
+        <span class="style-divider text-only" aria-hidden="true"></span>
+
+        <div class="style-group text-only" data-group="font-size">
+          <span class="style-label">size</span>
+          <div class="style-row">
+            <button type="button" class="style-btn font-pick" data-style="font-size" data-value="12" title="Small">S</button>
+            <button type="button" class="style-btn font-pick active" data-style="font-size" data-value="16" title="Medium">M</button>
+            <button type="button" class="style-btn font-pick" data-style="font-size" data-value="22" title="Large">L</button>
+          </div>
+        </div>
+
+        <span class="style-divider text-only" aria-hidden="true"></span>
+
+        <div class="style-group text-only" data-group="font-family">
+          <span class="style-label">font</span>
+          <div class="style-row">
+            <button type="button" class="style-btn font-fam" data-style="font-family" data-value="sans" title="Sans" style="font-family: -apple-system, system-ui, sans-serif">Aa</button>
+            <button type="button" class="style-btn font-fam" data-style="font-family" data-value="serif" title="Serif" style="font-family: ui-serif, Georgia, serif">Aa</button>
+            <button type="button" class="style-btn font-fam active" data-style="font-family" data-value="mono" title="Mono" style="font-family: ui-monospace, monospace">Aa</button>
+          </div>
+        </div>
+
+        <span class="style-divider text-only" aria-hidden="true"></span>
+
+        <div class="style-group text-only" data-group="decoration">
+          <span class="style-label">style</span>
+          <div class="style-row">
+            <button type="button" class="style-btn deco" data-style="bold" data-toggle title="Bold" style="font-weight: 700">B</button>
+            <button type="button" class="style-btn deco" data-style="italic" data-toggle title="Italic" style="font-style: italic; font-family: ui-serif, Georgia, serif">I</button>
+          </div>
+        </div>
+
+        <span class="style-divider text-only" aria-hidden="true"></span>
+
+        <div class="style-group text-only" data-group="label-style">
+          <span class="style-label">bg</span>
+          <div class="style-row">
+            <button type="button" class="style-btn labelbg active" data-style="plain" data-value="0" title="Pill background">▭</button>
+            <button type="button" class="style-btn labelbg" data-style="plain" data-value="1" title="Plain text">T</button>
+          </div>
+        </div>
+      </div>
+        <nav class="tool-dock" aria-label="Tools">
+      <div class="toolbar-tools viewport-tools" aria-label="Canvas modes">
+        <button type="button" class="tool-btn mode-tool" data-tool="select" title="Move · V" aria-label="Move"><svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5l6 16 2.2-6.8L20 10.5z"/></svg><span class="label">Select</span></button>
+        <button type="button" class="tool-btn mode-tool" data-tool="hand" title="Hand · H, or hold Space" aria-label="Hand"><svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 013 0v5"/><path d="M11 11V4.5a1.5 1.5 0 013 0V11"/><path d="M14 11V6a1.5 1.5 0 013 0v8a6 6 0 01-6 6h-.5a6 6 0 01-4.8-2.4L3.4 14.4a1.5 1.5 0 012.3-1.9L8 15"/></svg><span class="label">Hand</span></button>
+      </div>
+          <span class="dock-divider" aria-hidden="true"></span>
+      <div class="toolbar-tools drawing-tools" aria-label="Drawing tools">
+        <button type="button" class="tool-btn" data-tool="crop" title="Crop · ⏎ applies · Esc cancels" aria-label="Crop"><svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 002 2h14"/><path d="M18 22V8a2 2 0 00-2-2H2"/></svg><span class="label">Crop</span></button>
+        <button type="button" class="tool-btn" data-tool="rect" title="Rectangle · ⌥T R" aria-label="Rectangle"><svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/></svg><span class="label">Rect</span></button>
+        <button type="button" class="tool-btn" data-tool="arrow" title="Arrow · ⌥T A" aria-label="Arrow"><svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5"/><path d="M9.5 5H19v9.5"/></svg><span class="label">Arrow</span></button>
+        <button type="button" class="tool-btn" data-tool="line" title="Line · ⌥T L" aria-label="Line"><svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5"/></svg><span class="label">Line</span></button>
+        <button type="button" class="tool-btn" data-tool="text" title="Text · ⌥T T" aria-label="Text"><svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/></svg><span class="label">Text</span></button>
+        <button type="button" class="tool-btn" data-tool="step" title="Step number · ⌥T N" aria-label="Step number"><svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.5 9.5L12.5 8v8"/></svg><span class="label">Step</span></button>
+        <button type="button" class="tool-btn" data-tool="highlighter" title="Highlighter · ⌥T Y" aria-label="Highlighter"><svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5l5 5-8.5 8.5H6v-5z"/><path d="M4 21h16"/></svg><span class="label">Highlighter</span></button>
+        <button type="button" class="tool-btn" data-tool="blur" title="Blur · ⌥T B" aria-label="Blur"><svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5s6 6.3 6 10.5a6 6 0 01-12 0c0-4.2 6-10.5 6-10.5z"/></svg><span class="label">Blur</span></button>
+        <button type="button" class="tool-btn auto-blur-text" data-action="auto-blur-text" title="Redact all detected text" aria-label="Redact text"><svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><rect x="4" y="11" width="11" height="3" rx="0.5"/><path d="M4 18h9"/></svg><span class="label">Blur text</span></button>
+        <button type="button" class="tool-btn" data-tool="clone" title="Clone a region · ⌥T C" aria-label="Clone a region"><svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6V8a3 3 0 01-6 0z"/><path d="M12 11v3"/><path d="M5 14h14v3.5H5z"/><path d="M4 21h16"/></svg><span class="label">Clone</span></button>
+      </div>
+      <span class="selection-mode-badge hidden" id="selection-mode-badge" aria-hidden="true">Editing selection</span>
+        </nav>
+      </div>
+
+        <!-- Floating canvas zoom cluster (Hudson pattern). Lives over the
+             canvas and only owns viewport zoom controls. Global edit history
+             lives in the top toolbar. -->
+        <div class="canvas-hint" id="canvas-hint" hidden></div>
+        <div class="canvas-zoom-cluster" id="canvas-zoom-cluster">
+          <button type="button" class="zoom-btn" data-action="zoom-out" title="Zoom out">−</button>
+          <span class="zoom-badge" id="zoom-display">100%</span>
+          <button type="button" class="zoom-btn" data-action="zoom-in" title="Zoom in">+</button>
+          <span class="zoom-divider" aria-hidden="true"></span>
+          <button type="button" class="zoom-btn zoom-btn-label" data-action="zoom-fit" title="Fit">FIT</button>
+        </div>
+      </section>
+      <div class="rail-resizer" data-resize="inspector" title="Drag to resize"></div>
+      <aside class="inspector-rail" id="inspector-rail">
+        <div class="inspector-rail-head">
+          <span class="inspector-rail-title">· INSPECTOR</span>
+        </div>
+        <div id="inspector-body" class="inspector-empty">
+          Select a layer to inspect.
+        </div>
+        <div id="work-thread" class="work-thread hidden">
+          <div class="wt-head">
+            <span class="wt-title">· WORK THREAD</span>
+            <span class="wt-status">
+              <span class="wt-dot"></span>
+              <span class="wt-state">live</span>
+            </span>
+          </div>
+          <div id="wt-body" class="wt-body"></div>
+          <div id="wt-foot" class="wt-foot"></div>
+        </div>
+        <div class="export-panel" id="export-panel">
+          <div class="export-head">
+            <button type="button" class="export-collapse" id="export-collapse" aria-expanded="false" aria-controls="export-body">
+              <span class="export-chevron" aria-hidden="true">▸</span>
+              <p class="export-title">Export</p>
+            </button>
+          </div>
+          <div class="export-body" id="export-body">
+            <section class="export-section">
+              <p class="export-kicker">Preset</p>
+              <div class="export-segmented" role="group" aria-label="Preset">
+                <button class="export-segment" type="button" data-export-preset="original">Original</button>
+                <button class="export-segment active" type="button" data-export-preset="polished">Polished</button>
+              </div>
+            </section>
+            <section class="export-section">
+              <p class="export-kicker">Backdrop</p>
+              <div class="export-swatches" role="group" aria-label="Backdrop">
+                <button class="export-swatch" type="button" data-background="none" title="Transparent"></button>
+                <button class="export-swatch" type="button" data-background="dusk" title="Dusk"></button>
+                <button class="export-swatch" type="button" data-background="sage" title="Sage"></button>
+                <button class="export-swatch" type="button" data-background="ink" title="Ink"></button>
+                <button class="export-swatch" type="button" data-background="clay" title="Clay"></button>
+                <button class="export-swatch" type="button" data-background="aurora" title="Aurora"></button>
+                <button class="export-swatch" type="button" data-background="ember" title="Ember"></button>
+                <button class="export-swatch" type="button" data-background="meadow" title="Meadow"></button>
+                <button class="export-swatch" type="button" data-background="dune" title="Dune"></button>
+                <button class="export-swatch" type="button" data-background="deskLight" title="macOS · Day"></button>
+                <button class="export-swatch" type="button" data-background="deskDark" title="macOS · Night"></button>
+                <label class="export-swatch export-swatch-custom" title="Custom colour">
+                  <input type="color" id="export-custom-bg" value="#2f63d8">
+                </label>
+              </div>
+            </section>
+            <section class="export-section export-controls">
+              <label>
+                <span>Padding</span>
+                <output id="export-inset-value">6</output>
+                <input id="export-inset" type="range" min="0" max="14" step="0.5" value="6">
+              </label>
+              <label>
+                <span>Round corners</span>
+                <output id="export-radius-value">8</output>
+                <input id="export-radius" type="range" min="0" max="24" step="1" value="8">
+              </label>
+              <label>
+                <span>Shadow</span>
+                <output id="export-shadow-value">soft</output>
+                <select id="export-shadow">
+                  <option value="none">None</option>
+                  <option value="soft" selected>Soft</option>
+                  <option value="deep">Deep</option>
+                </select>
+              </label>
+              <label>
+                <span>Window chrome</span>
+                <output id="export-chrome-value">none</output>
+                <select id="export-chrome">
+                  <option value="none" selected>None</option>
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </label>
+            </section>
+            <section class="export-section">
+              <p class="export-kicker">Format</p>
+              <div class="export-segmented" role="group" aria-label="Format">
+                <button class="export-segment active" type="button" data-export-format="png">PNG</button>
+                <button class="export-segment" type="button" data-export-format="jpeg">JPEG</button>
+              </div>
+            </section>
+            <section class="export-section export-controls">
+              <!-- Quality only applies to JPEG; markup.js hides the whole
+                   row while PNG is selected instead of leaving a dead slider. -->
+              <label id="export-quality-row">
+                <span>Quality</span>
+                <output id="export-quality-value">92%</output>
+                <input id="export-quality" type="range" min="50" max="100" step="1" value="92">
+              </label>
+              <label>
+                <span>Scale</span>
+                <select id="export-scale">
+                  <option value="1" selected>1x</option>
+                  <option value="2">2x</option>
+                  <option value="3">3x</option>
+                </select>
+              </label>
+            </section>
+            <div class="export-readout">
+              <span id="export-source-readout">Capture</span>
+              <span id="export-size-readout">PNG</span>
+            </div>
+            <!-- Export action row — pinned to the bottom of the body so all
+                 format/backdrop decisions are made before the user fires an
+                 export. Copy is the secondary (clipboard) destination;
+                 Export… is the primary action. -->
+            <div class="export-actions">
+              <button class="export-copy" type="button" id="export-copy">Copy</button>
+              <button class="export-primary" type="button" id="export-now">Export…</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <div id="popover" class="popover hidden">
+      <button type="button" data-action="attach">Add to next message</button>
+      <button type="button" data-action="edit-text" hidden>Edit text</button>
+      <button type="button" data-action="delete">Delete layer</button>
+      <button type="button" data-action="toggle">Hide / Show</button>
+    </div>
+  </div>
+  <!-- stage.js defines the canonical backdrop/frame table and must load
+       before markup.js, which reads it via window.TalkieStage. -->
+  <script src="stage.js"></script>
+  <script src="markup.js"></script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+{
+  "name": "hudsonkit",
+  "version": "0.4.0",
+  "description": "HudsonKit SDK for building apps with Provider + Slots + Hooks.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "hudsonkit": "./bin/hudsonkit.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./shell": {
+      "types": "./dist/shell.d.ts",
+      "import": "./dist/shell.js",
+      "default": "./dist/shell.js"
+    },
+    "./app-shell": {
+      "types": "./dist/app-shell.d.ts",
+      "import": "./dist/app-shell.js",
+      "default": "./dist/app-shell.js"
+    },
+    "./workspace": {
+      "types": "./dist/workspace.d.ts",
+      "import": "./dist/workspace.js",
+      "default": "./dist/workspace.js"
+    },
+    "./chrome": {
+      "types": "./dist/chrome.d.ts",
+      "import": "./dist/chrome.js",
+      "default": "./dist/chrome.js"
+    },
+    "./overlays": {
+      "types": "./dist/overlays.d.ts",
+      "import": "./dist/overlays.js",
+      "default": "./dist/overlays.js"
+    },
+    "./context-menu": {
+      "types": "./dist/context-menu.d.ts",
+      "import": "./dist/context-menu.js",
+      "default": "./dist/context-menu.js"
+    },
+    "./behaviors": {
+      "types": "./dist/behaviors.d.ts",
+      "import": "./dist/behaviors.js",
+      "default": "./dist/behaviors.js"
+    },
+    "./canvas": {
+      "types": "./dist/canvas.d.ts",
+      "import": "./dist/canvas.js",
+      "default": "./dist/canvas.js"
+    },
+    "./windows": {
+      "types": "./dist/windows.d.ts",
+      "import": "./dist/windows.js",
+      "default": "./dist/windows.js"
+    },
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "import": "./dist/theme.js",
+      "default": "./dist/theme.js"
+    },
+    "./terminal": {
+      "types": "./dist/terminal.d.ts",
+      "import": "./dist/terminal.js",
+      "default": "./dist/terminal.js"
+    },
+    "./theme-script": {
+      "types": "./dist/theme-script.d.ts",
+      "import": "./dist/theme-script.js",
+      "default": "./dist/theme-script.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js",
+      "default": "./dist/server.js"
+    },
+    "./controls": {
+      "types": "./dist/controls.d.ts",
+      "import": "./dist/controls.js",
+      "default": "./dist/controls.js"
+    },
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "import": "./dist/icons.js",
+      "default": "./dist/icons.js"
+    },
+    "./flags": {
+      "types": "./dist/flags.d.ts",
+      "import": "./dist/flags.js",
+      "default": "./dist/flags.js"
+    },
+    "./cache": {
+      "types": "./dist/cache.d.ts",
+      "import": "./dist/cache.js",
+      "default": "./dist/cache.js"
+    },
+    "./workflow": {
+      "types": "./dist/workflow.d.ts",
+      "import": "./dist/workflow.js",
+      "default": "./dist/workflow.js"
+    },
+    "./agent-composer": {
+      "types": "./dist/agent-composer.d.ts",
+      "import": "./dist/agent-composer.js",
+      "default": "./dist/agent-composer.js"
+    },
+    "./agent-composer/styles": {
+      "types": "./dist/agent-composer-styles.d.ts",
+      "default": "./dist/agent-composer.css"
+    },
+    "./agent-workspace": {
+      "types": "./dist/agent-workspace.d.ts",
+      "import": "./dist/agent-workspace.js",
+      "default": "./dist/agent-workspace.js"
+    },
+    "./agent-workspace/styles": {
+      "types": "./dist/agent-workspace-styles.d.ts",
+      "default": "./dist/agent-workspace.css"
+    },
+    "./observability": {
+      "types": "./dist/observability.d.ts",
+      "import": "./dist/observability.js",
+      "default": "./dist/observability.js"
+    },
+    "./voice": {
+      "types": "./dist/voice.d.ts",
+      "import": "./dist/voice.js",
+      "default": "./dist/voice.js"
+    },
+    "./vault": {
+      "types": "./dist/vault.d.ts",
+      "import": "./dist/vault.js",
+      "default": "./dist/vault.js"
+    },
+    "./auth": {
+      "types": "./dist/auth.d.ts",
+      "import": "./dist/auth.js",
+      "default": "./dist/auth.js"
+    },
+    "./push": {
+      "types": "./dist/push.d.ts",
+      "import": "./dist/push.js",
+      "default": "./dist/push.js"
+    },
+    "./push/sw": {
+      "types": "./dist/push/sw.d.ts",
+      "import": "./dist/push/sw.js",
+      "default": "./dist/push/sw.js"
+    },
+    "./table": {
+      "types": "./dist/table.d.ts",
+      "import": "./dist/table.js",
+      "default": "./dist/table.js"
+    },
+    "./player": {
+      "types": "./dist/player.d.ts",
+      "import": "./dist/player.js",
+      "default": "./dist/player.js"
+    },
+    "./primitives": {
+      "types": "./dist/primitives.d.ts",
+      "import": "./dist/primitives.js",
+      "default": "./dist/primitives.js"
+    },
+    "./patterns": {
+      "types": "./dist/patterns.d.ts",
+      "import": "./dist/patterns.js",
+      "default": "./dist/patterns.js"
+    },
+    "./nav": {
+      "types": "./dist/nav.d.ts",
+      "import": "./dist/nav.js",
+      "default": "./dist/nav.js"
+    },
+    "./apps": {
+      "types": "./dist/apps.d.ts",
+      "import": "./dist/apps.js",
+      "default": "./dist/apps.js"
+    },
+    "./styles": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/styles.css"
+    },
+    "./styles/tokens.css": {
+      "types": "./dist/styles-tokens.d.ts",
+      "default": "./dist/tokens.css"
+    },
+    "./editor-workspace": {
+      "types": "./dist/editor-workspace.d.ts",
+      "import": "./dist/editor-workspace.js",
+      "default": "./dist/editor-workspace.js"
+    },
+    "./editor-panels": {
+      "types": "./dist/editor-panels.d.ts",
+      "import": "./dist/editor-panels.js",
+      "default": "./dist/editor-panels.js"
+    },
+    "./code-surface": {
+      "types": "./dist/code-surface.d.ts",
+      "import": "./dist/code-surface.js",
+      "default": "./dist/code-surface.js"
+    }
+  },
+  "files": [
+    "dist",
+    "bin",
+    "LICENSE.md",
+    "NOTICE"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "homepage": "https://hudsonkit.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arach/hudson.git",
+    "directory": "packages/web/hudsonkit"
+  },
+  "scripts": {
+    "build": "bun run build:js && bun run build:css",
+    "build:js": "tsup && tsup --config tsup.theme.config.ts && tsup --config tsup.server.config.ts",
+    "build:css": "tailwindcss -i src/styles/bundle.css -o dist/styles.css --minify && cp src/styles/tokens.css dist/tokens.css && cp src/styles/styles.d.ts dist/styles.d.ts && cp src/styles/styles-tokens.d.ts dist/styles-tokens.d.ts && cp src/styles/agent-composer.css dist/agent-composer.css && cp src/styles/agent-composer-styles.d.ts dist/agent-composer-styles.d.ts && cp src/styles/agent-workspace.css dist/agent-workspace.css && cp src/styles/agent-workspace-styles.d.ts dist/agent-workspace-styles.d.ts",
+    "assert-dist": "node bin/assert-dist.mjs",
+    "pack": "bun run build && bun run assert-dist && bun pm pack && node bin/verify-pack.mjs",
+    "prepare": "node bin/prepare-check.mjs",
+    "test": "vitest run --config ./vitest.config.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/react": "^3.0.0",
+    "@base-ui-components/react": "^1.0.0-rc.0",
+    "ai": "^6.0.0",
+    "iconoir-react": "^7.11.1",
+    "motion": "^12.0.0",
+    "server-only": "^0.0.1"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@codemirror/commands": "^6.10.3",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.11",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-markdown": "^6.5.0",
+    "@codemirror/language": "^6.12.3",
+    "@codemirror/state": "^6.6.0",
+    "@codemirror/view": "^6.42.0",
+    "@lezer/highlight": "^1.2.3",
+    "@pierre/diffs": "^1.1.20",
+    "@voxd/client": "^0.2.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-webgl": "^0.19.0",
+    "@xterm/xterm": "^6.0.0",
+    "codemirror": "^6.0.2",
+    "html2canvas-pro": "^2.0.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "peerDependenciesMeta": {
+    "@codemirror/commands": {
+      "optional": true
+    },
+    "@codemirror/lang-css": {
+      "optional": true
+    },
+    "@codemirror/lang-html": {
+      "optional": true
+    },
+    "@codemirror/lang-javascript": {
+      "optional": true
+    },
+    "@codemirror/lang-json": {
+      "optional": true
+    },
+    "@codemirror/lang-markdown": {
+      "optional": true
+    },
+    "@codemirror/language": {
+      "optional": true
+    },
+    "@codemirror/state": {
+      "optional": true
+    },
+    "@codemirror/view": {
+      "optional": true
+    },
+    "@lezer/highlight": {
+      "optional": true
+    },
+    "@pierre/diffs": {
+      "optional": true
+    },
+    "@voxd/client": {
+      "optional": true
+    },
+    "@xterm/addon-fit": {
+      "optional": true
+    },
+    "@xterm/addon-webgl": {
+      "optional": true
+    },
+    "@xterm/xterm": {
+      "optional": true
+    },
+    "codemirror": {
+      "optional": true
+    },
+    "html2canvas-pro": {
+      "optional": true
+    },
+    "react-markdown": {
+      "optional": true
+    },
+    "remark-gfm": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "jsdom": "^28.1.0",
+    "tsup": "^8.0.0",
+    "typescript": "5.9.3",
+    "vitest": "^4.0.18",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/node": "^20",
+    "@codemirror/commands": "^6.10.3",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.11",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-markdown": "^6.5.0",
+    "@codemirror/language": "^6.12.3",
+    "@codemirror/state": "^6.6.0",
+    "@codemirror/view": "^6.42.0",
+    "@lezer/highlight": "^1.2.3",
+    "@pierre/diffs": "^1.1.20",
+    "@voxd/client": "^0.2.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-webgl": "^0.19.0",
+    "@xterm/xterm": "^6.0.0",
+    "codemirror": "^6.0.2",
+    "html2canvas-pro": "^2.0.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

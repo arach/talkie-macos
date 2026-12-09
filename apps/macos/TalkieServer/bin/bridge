@@ -1,0 +1,485 @@
+#!/bin/bash
+#
+# TalkieBridge management CLI
+#
+# Usage:
+#   bridge install     - Install launchd services and DNS entries
+#   bridge uninstall   - Remove launchd services
+#   bridge start       - Start production bridge (port 19825 by default)
+#   bridge stop        - Stop production bridge
+#   bridge dev         - Start dev bridge (port 19829, --local mode)
+#   bridge dev:stop    - Stop dev bridge
+#   bridge status      - Show status of both services
+#   bridge logs        - Tail production logs
+#   bridge logs:dev    - Tail dev logs
+#   bridge dns         - Add /etc/hosts entries (requires sudo)
+#   bridge dns:remove  - Remove /etc/hosts entries (requires sudo)
+#
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+BRIDGE_DIR="$(dirname "$SCRIPT_DIR")"
+LAUNCHD_DIR="$BRIDGE_DIR/launchd"
+LAUNCH_AGENTS="$HOME/Library/LaunchAgents"
+LOG_DIR="$HOME/Library/Logs/TalkieBridge"
+PROD_PORT="${TALKIE_GATEWAY_PORT:-19825}"
+
+PROD_PLIST="to.talkie.bridge.plist"
+DEV_PLIST="to.talkie.bridge-dev.plist"
+PROD_LABEL="to.talkie.bridge"
+DEV_LABEL="to.talkie.bridge-dev"
+APP_HTTP_PORT=19826
+AGENT_HTTP_PORT=19827
+DEV_PORT=19829
+
+# Previous releases used the placeholder com.talkie namespace. Keep the
+# migration targets explicit so an old KeepAlive job cannot reclaim a port
+# after the correctly namespaced service starts.
+LEGACY_PROD_PLIST="com.talkie.bridge.plist"
+LEGACY_DEV_PLIST="com.talkie.bridge-dev.plist"
+LEGACY_PROD_LABEL="com.talkie.bridge"
+LEGACY_DEV_LABEL="com.talkie.bridge-dev"
+
+# DNS entry - single subdomain, different ports
+HOSTS_MARKER="# TalkieBridge DNS"
+HOSTS_ENTRIES="
+127.0.0.1   dev.usetalkie.com
+"
+
+resolve_bun_bin() {
+    if [ -n "${TALKIE_BUN_BIN:-}" ] && [ -x "$TALKIE_BUN_BIN" ]; then
+        echo "$TALKIE_BUN_BIN"
+        return 0
+    fi
+
+    local from_path
+    from_path="$(command -v bun 2>/dev/null || true)"
+
+    local candidate
+    for candidate in "$from_path" /opt/homebrew/bin/bun /usr/local/bin/bun "$HOME/.bun/bin/bun"; do
+        if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+            echo "$candidate"
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+log_info() { echo -e "${BLUE}→${NC} $1"; }
+log_success() { echo -e "${GREEN}✓${NC} $1"; }
+log_warn() { echo -e "${YELLOW}⚠${NC} $1"; }
+log_error() { echo -e "${RED}✗${NC} $1"; }
+
+healthy_url_for_port() {
+    local port="$1"
+    local candidate
+
+    for candidate in "127.0.0.1" "localhost"; do
+        if curl -s "http://$candidate:$port/health" > /dev/null 2>&1; then
+            echo "http://$candidate:$port/health"
+            return 0
+        fi
+    done
+
+    if command -v tailscale > /dev/null 2>&1; then
+        while IFS= read -r candidate; do
+            if [ -n "$candidate" ] && curl -s "http://$candidate:$port/health" > /dev/null 2>&1; then
+                echo "http://$candidate:$port/health"
+                return 0
+            fi
+        done < <(tailscale ip -4 2>/dev/null || true)
+    fi
+
+    return 1
+}
+
+ensure_log_dir() {
+    mkdir -p "$LOG_DIR"
+}
+
+unload_service() {
+    local label="$1"
+    local plist_path="$2"
+
+    launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+    launchctl unload "$plist_path" 2>/dev/null || true
+}
+
+remove_legacy_services() {
+    unload_service "$LEGACY_PROD_LABEL" "$LAUNCH_AGENTS/$LEGACY_PROD_PLIST"
+    unload_service "$LEGACY_DEV_LABEL" "$LAUNCH_AGENTS/$LEGACY_DEV_PLIST"
+    rm -f "$LAUNCH_AGENTS/$LEGACY_PROD_PLIST" "$LAUNCH_AGENTS/$LEGACY_DEV_PLIST"
+}
+
+install_plists() {
+    log_info "Installing launchd plists..."
+    mkdir -p "$LAUNCH_AGENTS"
+    ensure_log_dir
+
+    # Stop services if running (prevents "service already loaded" errors)
+    unload_service "$PROD_LABEL" "$LAUNCH_AGENTS/$PROD_PLIST"
+    unload_service "$DEV_LABEL" "$LAUNCH_AGENTS/$DEV_PLIST"
+    remove_legacy_services
+
+    # Generate plists with correct paths for this machine
+    generate_plist "$PROD_LABEL" "--port $PROD_PORT" "$LAUNCH_AGENTS/$PROD_PLIST" "bridge.log" "production"
+    generate_plist "$DEV_LABEL" "--local --port $DEV_PORT" "$LAUNCH_AGENTS/$DEV_PLIST" "bridge-dev.log" "dev"
+    chmod 644 "$LAUNCH_AGENTS/$PROD_PLIST" "$LAUNCH_AGENTS/$DEV_PLIST"
+
+    log_success "Installed to $LAUNCH_AGENTS"
+    log_info "Paths configured for: $BRIDGE_DIR"
+}
+
+generate_plist() {
+    local label="$1"
+    local extra_args="$2"
+    local output_path="$3"
+    local log_name="$4"
+    local talkie_environment="$5"
+    local bun_path
+    if ! bun_path="$(resolve_bun_bin)"; then
+        log_error "Could not find bun. Install Bun or set TALKIE_BUN_BIN."
+        exit 1
+    fi
+    local bun_dir
+    bun_dir="$(dirname "$bun_path")"
+
+    local args="<string>$bun_path</string>
+        <string>run</string>
+        <string>src/server.ts</string>"
+
+    if [ -n "$extra_args" ]; then
+        local arg
+        for arg in $extra_args; do
+            args="$args
+        <string>$arg</string>"
+        done
+    fi
+
+    cat > "$output_path" << EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>$label</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        $args
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>$BRIDGE_DIR</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>$bun_dir:/opt/homebrew/bin:/usr/local/bin:$HOME/.bun/bin:/usr/bin:/bin</string>
+        <key>TALKIE_ENV</key>
+        <string>$talkie_environment</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>$LOG_DIR/$log_name</string>
+
+    <key>StandardErrorPath</key>
+    <string>$LOG_DIR/${log_name%.log}.error.log</string>
+</dict>
+</plist>
+EOF
+}
+
+uninstall_plists() {
+    log_info "Uninstalling launchd plists..."
+
+    # Stop services first
+    unload_service "$PROD_LABEL" "$LAUNCH_AGENTS/$PROD_PLIST"
+    unload_service "$DEV_LABEL" "$LAUNCH_AGENTS/$DEV_PLIST"
+    remove_legacy_services
+
+    # Remove plists
+    rm -f "$LAUNCH_AGENTS/$PROD_PLIST" "$LAUNCH_AGENTS/$DEV_PLIST"
+
+    log_success "Uninstalled"
+}
+
+start_prod() {
+    ensure_log_dir
+    log_info "Starting production bridge (port $PROD_PORT)..."
+
+    remove_legacy_services
+
+    if ! [ -f "$LAUNCH_AGENTS/$PROD_PLIST" ]; then
+        log_error "Not installed. Run: bridge install"
+        exit 1
+    fi
+
+    launchctl load -w "$LAUNCH_AGENTS/$PROD_PLIST" 2>/dev/null || true
+    launchctl start "$PROD_LABEL" 2>/dev/null || true
+
+    sleep 1
+    local health_url
+    if health_url="$(healthy_url_for_port "$PROD_PORT")"; then
+        log_success "Production bridge running at ${health_url%/health}"
+    else
+        log_warn "Started but health check failed - check logs: bridge logs"
+    fi
+}
+
+stop_prod() {
+    log_info "Stopping production bridge..."
+    unload_service "$PROD_LABEL" "$LAUNCH_AGENTS/$PROD_PLIST"
+    log_success "Stopped"
+}
+
+start_dev() {
+    ensure_log_dir
+    log_info "Starting dev bridge (port $DEV_PORT, local mode)..."
+
+    remove_legacy_services
+
+    if ! [ -f "$LAUNCH_AGENTS/$DEV_PLIST" ]; then
+        log_error "Not installed. Run: bridge install"
+        exit 1
+    fi
+
+    launchctl load -w "$LAUNCH_AGENTS/$DEV_PLIST" 2>/dev/null || true
+    launchctl start "$DEV_LABEL" 2>/dev/null || true
+
+    sleep 1
+    if curl -s "http://localhost:$DEV_PORT/health" > /dev/null 2>&1; then
+        log_success "Dev bridge running at http://dev.usetalkie.com:$DEV_PORT"
+    else
+        log_warn "Started but health check failed - check logs: bridge logs:dev"
+    fi
+}
+
+stop_dev() {
+    log_info "Stopping dev bridge..."
+    unload_service "$DEV_LABEL" "$LAUNCH_AGENTS/$DEV_PLIST"
+    log_success "Stopped"
+}
+
+show_status() {
+    echo ""
+    echo "TalkieBridge Status"
+    echo "==================="
+    echo ""
+
+    # iPhone/production gateway
+    local health_url
+    if health_url="$(healthy_url_for_port "$PROD_PORT")"; then
+        local health=$(curl -s "$health_url" 2>/dev/null)
+        echo -e "${GREEN}●${NC} :$PROD_PORT iOS/LAN"
+        echo "$health" | jq -r '"    Version: \(.version)  Host: \(.hostname)"' 2>/dev/null || echo "    Running"
+    else
+        echo -e "${RED}○${NC} :$PROD_PORT iOS/LAN - not running"
+    fi
+
+    echo ""
+
+    # Talkie app HTTP - just check if port is in use
+    if lsof -i :"$APP_HTTP_PORT" > /dev/null 2>&1; then
+        echo -e "${GREEN}●${NC} :$APP_HTTP_PORT Talkie macOS"
+        echo "    (Managed by Talkie.app)"
+    else
+        echo -e "${YELLOW}○${NC} :$APP_HTTP_PORT Talkie macOS - not running"
+        echo "    (Start Talkie.app to enable)"
+    fi
+
+    echo ""
+
+    # TalkieAgent HTTP
+    if curl -s "http://localhost:$AGENT_HTTP_PORT/health" > /dev/null 2>&1; then
+        local health=$(curl -s "http://localhost:$AGENT_HTTP_PORT/health" 2>/dev/null)
+        local service=$(echo "$health" | jq -r '.service // empty' 2>/dev/null)
+        if [ "$service" = "TalkieAgent" ]; then
+            echo -e "${GREEN}●${NC} :$AGENT_HTTP_PORT TalkieAgent"
+            echo "$health" | jq -r '"    Version: \(.version)"' 2>/dev/null || echo "    Running"
+        else
+            echo -e "${GREEN}●${NC} :$AGENT_HTTP_PORT Service"
+            echo "$health" | jq -r '"    Version: \(.version)"' 2>/dev/null || echo "    Running"
+        fi
+    else
+        echo -e "${RED}○${NC} :$AGENT_HTTP_PORT TalkieAgent - not running"
+    fi
+
+    echo ""
+
+    if curl -s "http://localhost:$DEV_PORT/health" > /dev/null 2>&1; then
+        echo -e "${GREEN}●${NC} :$DEV_PORT Development bridge"
+    else
+        echo -e "${YELLOW}○${NC} :$DEV_PORT Development bridge - not running"
+    fi
+
+    echo ""
+
+    # DNS check
+    if grep -q "usetalkie.com" /etc/hosts 2>/dev/null; then
+        echo -e "${GREEN}●${NC} DNS entries configured"
+    else
+        echo -e "${YELLOW}○${NC} DNS entries not configured - run: sudo bridge dns"
+    fi
+
+    echo ""
+}
+
+tail_logs() {
+    local log_file="$LOG_DIR/bridge.log"
+    local err_file="$LOG_DIR/bridge.error.log"
+
+    if [ ! -f "$log_file" ]; then
+        log_warn "No logs yet at $log_file"
+        return
+    fi
+
+    log_info "Tailing $log_file (Ctrl+C to stop)"
+    tail -f "$log_file" "$err_file" 2>/dev/null
+}
+
+tail_dev_logs() {
+    local log_file="$LOG_DIR/bridge-dev.log"
+    local err_file="$LOG_DIR/bridge-dev.error.log"
+
+    if [ ! -f "$log_file" ]; then
+        log_warn "No logs yet at $log_file"
+        return
+    fi
+
+    log_info "Tailing $log_file (Ctrl+C to stop)"
+    tail -f "$log_file" "$err_file" 2>/dev/null
+}
+
+add_dns() {
+    log_info "Adding DNS entries to /etc/hosts..."
+
+    if grep -q "$HOSTS_MARKER" /etc/hosts 2>/dev/null; then
+        log_warn "DNS entries already exist"
+        return
+    fi
+
+    echo "" | sudo tee -a /etc/hosts > /dev/null
+    echo "$HOSTS_MARKER" | sudo tee -a /etc/hosts > /dev/null
+    echo "$HOSTS_ENTRIES" | sudo tee -a /etc/hosts > /dev/null
+
+    # Flush DNS cache
+    sudo dscacheutil -flushcache
+    sudo killall -HUP mDNSResponder 2>/dev/null || true
+
+    log_success "DNS entry added: dev.usetalkie.com → 127.0.0.1"
+    echo ""
+    echo "  Ports:"
+    echo "    :$PROD_PORT - iOS/LAN bridge"
+    echo "    :$APP_HTTP_PORT - Talkie macOS app"
+    echo "    :$AGENT_HTTP_PORT - TalkieAgent"
+    echo "    :$DEV_PORT - localhost development bridge"
+}
+
+remove_dns() {
+    log_info "Removing DNS entries from /etc/hosts..."
+
+    if ! grep -q "$HOSTS_MARKER" /etc/hosts 2>/dev/null; then
+        log_warn "No DNS entries found"
+        return
+    fi
+
+    # Remove our entries (marker + next 3 lines)
+    sudo sed -i '' "/$HOSTS_MARKER/,+3d" /etc/hosts
+
+    # Flush DNS cache
+    sudo dscacheutil -flushcache
+    sudo killall -HUP mDNSResponder 2>/dev/null || true
+
+    log_success "DNS entries removed"
+}
+
+show_help() {
+    echo "TalkieBridge CLI"
+    echo ""
+    echo "Usage: bridge <command>"
+    echo ""
+    echo "Services:                          dev.usetalkie.com"
+    echo "  start        Production bridge   :$PROD_PORT (LAN)"
+    echo "  stop         Stop production"
+    echo "  dev          Dev bridge          :$DEV_PORT (local mode)"
+    echo "  dev:stop     Stop dev"
+    echo "  restart      Restart production"
+    echo "  status       Show all services"
+    echo ""
+    echo "Logs:"
+    echo "  logs         Tail production logs"
+    echo "  logs:dev     Tail dev logs"
+    echo ""
+    echo "Setup:"
+    echo "  install      Install launchd services"
+    echo "  uninstall    Remove launchd services"
+    echo "  dns          Add dev.usetalkie.com to /etc/hosts"
+    echo ""
+}
+
+# Main
+case "${1:-}" in
+    install)
+        install_plists
+        log_info "Next: sudo bridge dns (to add DNS entries)"
+        ;;
+    uninstall)
+        uninstall_plists
+        ;;
+    start)
+        start_prod
+        ;;
+    stop)
+        stop_prod
+        ;;
+    restart)
+        stop_prod
+        sleep 1
+        start_prod
+        ;;
+    dev)
+        start_dev
+        ;;
+    dev:stop)
+        stop_dev
+        ;;
+    status)
+        show_status
+        ;;
+    logs)
+        tail_logs
+        ;;
+    logs:dev)
+        tail_dev_logs
+        ;;
+    dns)
+        add_dns
+        ;;
+    dns:remove)
+        remove_dns
+        ;;
+    help|--help|-h|"")
+        show_help
+        ;;
+    *)
+        log_error "Unknown command: $1"
+        show_help
+        exit 1
+        ;;
+esac

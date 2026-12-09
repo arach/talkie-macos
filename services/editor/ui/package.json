@@ -1,0 +1,17 @@
+{
+  "name": "@talkie/editor-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build.ts",
+    "typecheck": "tsc --project tsconfig.json",
+    "dev": "bun dev.ts"
+  },
+  "dependencies": {
+    "hudsonkit": "file:vendor/hudsonkit-0.4.0-57e71397.tgz",
+    "monaco-editor": "0.56.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

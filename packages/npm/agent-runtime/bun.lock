@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "@talkie/agent-runtime",
+      "dependencies": {
+        "@openscout/agent-sessions": "0.2.78",
+      },
+    },
+  },
+  "packages": {
+    "@openscout/agent-sessions": ["@openscout/agent-sessions@0.2.78", "", {}, "sha512-XoMo62rqd8nV3LruQIljkfCbdj3nHDzpdlJGCAX3tYa9Hpo6oXDs3l2i/lV+8Owge+dnCKuDYXamihaRqcB5Hg=="],
+  }
+}

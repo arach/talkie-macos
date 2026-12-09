@@ -1,0 +1,11 @@
+.workflow-file-tree { min-width: 0; height: 100%; overflow: auto; padding: 6px; color: var(--ink); font-size: 12px; }
+.workflow-file-tree__row { display: flex; align-items: center; min-height: 28px; gap: 5px; padding: 3px 7px 3px calc(5px + var(--file-depth) * 12px); border-radius: 5px; cursor: default; user-select: none; }
+.workflow-file-tree__row:hover { background: var(--surface); }
+.workflow-file-tree__row[aria-selected="true"] { background: var(--selection); color: var(--accent); font-weight: 600; }
+.workflow-file-tree__row:focus-visible { outline: 2px solid var(--accent, Highlight); outline-offset: -2px; }
+.workflow-file-tree__icon { flex: 0 0 12px; text-align: center; color: var(--muted); }
+.workflow-file-tree__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workflow-file-tree[aria-disabled="true"] { opacity: .55; }
+
+.workflow-file-tree__icon svg { display: block; }
+.workflow-file-tree__row[aria-selected="true"] .workflow-file-tree__icon { color: inherit; }

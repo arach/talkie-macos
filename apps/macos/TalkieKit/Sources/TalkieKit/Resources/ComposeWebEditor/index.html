@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <style>
+    html, body, #editor {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    body {
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* The page. One centered writing column, about 70 characters at the
+       body size; the scroller stays full width so the scrollbar sits at
+       the window edge and a click in the margin still lands in the text. */
+    #editor .cm-content {
+      max-width: 31em;
+      margin: 0 auto !important;
+      padding: 56px 0 40vh !important;
+    }
+
+    #editor .cm-line {
+      padding: 0 !important;
+    }
+
+    /* The first line is the document's title when it reads like one: short,
+       and not ending like a sentence (the editor marks it tk-title). A
+       dictated opening paragraph stays body text. Lines scrolled out of view
+       are replaced by a gap element, so a later line never inherits this. */
+    #editor .cm-content > .cm-line.tk-title:first-child {
+      font-size: 1.5em;
+      font-weight: 600;
+      line-height: 1.3;
+      padding-bottom: 0.5em !important;
+    }
+
+    /* Empty page: no ghost title. The line sits at body size with one
+       quiet hint at the caret; the title styling arrives with the first
+       character typed. The hint is a CodeMirror placeholder widget
+       (aria-hidden, outside the document), so it never reaches saved or
+       copied text. */
+    #editor .cm-content > .cm-line:first-child:has(.cm-placeholder) {
+      font-size: 1em;
+      font-weight: 400;
+      line-height: inherit;
+      padding-bottom: 0 !important;
+    }
+
+    #editor .cm-placeholder {
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    /* Markdown, styled in place. The source stays the document: markup
+       characters keep their place and step back to the muted tone. */
+    /* The fallback highlighter underlines headings; size and weight
+       carry them here instead. */
+    #editor .cm-line[class*="md-h"],
+    #editor .cm-line[class*="md-h"] * {
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    #editor .cm-line.md-h1 { font-size: 1.5em; line-height: 1.3; padding-top: 0.3em !important; padding-bottom: 0.2em !important; }
+    #editor .cm-line.md-h2 { font-size: 1.25em; line-height: 1.35; padding-top: 0.3em !important; padding-bottom: 0.15em !important; }
+    #editor .cm-line.md-h3 { font-size: 1.1em; line-height: 1.4; padding-top: 0.25em !important; }
+    #editor .cm-line.md-h4,
+    #editor .cm-line.md-h5,
+    #editor .cm-line.md-h6 { padding-top: 0.5em !important; }
+    #editor .cm-content > .cm-line.md-h1:first-child { padding-top: 0 !important; }
+
+    #editor .md-mark,
+    #editor .md-mark * {
+      color: rgba(35, 36, 35, 0.34) !important;
+      font-weight: 400 !important;
+      font-style: normal !important;
+    }
+
+    #editor .md-url { text-decoration: none; }
+
+    /* Lists hang: wrapped lines line up with the text, not the marker. */
+    #editor .cm-line.md-list {
+      padding-left: 1.25em !important;
+      text-indent: -1.25em;
+    }
+
+    #editor .cm-line.md-quote {
+      padding-left: 1em !important;
+      border-left: 2px solid rgba(35, 36, 35, 0.14);
+      color: rgba(35, 36, 35, 0.72);
+    }
+
+    #editor .tok-monospace,
+    #editor .md-code {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 0.88em;
+    }
+
+    #editor .md-code {
+      background: rgba(35, 36, 35, 0.06);
+      border-radius: 3px;
+      padding: 1px 3px;
+    }
+
+    #editor .md-code .md-mark,
+    #editor .md-code .md-mark * { color: rgba(35, 36, 35, 0.3) !important; }
+
+    #editor .cm-line.md-codeblock {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 0.88em;
+      line-height: 1.6;
+      background: rgba(35, 36, 35, 0.045);
+      padding-left: 0.9em !important;
+      padding-right: 0.9em !important;
+    }
+
+    #editor .cm-line.md-rule { color: rgba(35, 36, 35, 0.32); }
+
+    /* Review: changes read in the text itself; the edit bar accepts or
+       rejects. New words carry a green wash; removed words sit beside them
+       struck through, outside the document. */
+    #editor .talkie-review-widget { display: none; }
+
+    #editor .tk-review-insert {
+      background: rgba(44, 128, 72, 0.14);
+      box-shadow: inset 0 -1px 0 rgba(44, 128, 72, 0.45);
+      border-radius: 2px;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+
+    #editor .tk-review-ghost {
+      color: rgba(176, 58, 28, 0.78);
+      background: rgba(196, 58, 28, 0.08);
+      text-decoration: line-through;
+      text-decoration-color: rgba(176, 58, 28, 0.55);
+      border-radius: 2px;
+      margin-right: 0.25em;
+      padding: 0 1px;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* Dictation in flight: what Vox has heard so far types in at the caret
+       in bursts. It is not in the document; the final transcript replaces it
+       when recording stops. New characters arrive light gray and ink over
+       0.9 s. The ember caret holds steady while a burst types and blinks
+       while the page listens for the next one. */
+    #editor .tk-partial {
+      color: inherit;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    #editor .tk-fresh { animation: tk-ink 0.9s ease-in-out both; }
+    @keyframes tk-ink { from { color: rgb(178, 182, 188); } }
+
+    #editor .tk-partial::after {
+      content: "";
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      margin-left: 1px;
+      vertical-align: -0.12em;
+      border-radius: 1px;
+      background: rgba(212, 146, 54, 0.95);
+      animation: tk-blink 1s steps(2, start) infinite;
+    }
+    #editor .tk-partial.tk-typing::after { animation: none; }
+
+    body.tk-preview-still #editor .tk-fresh,
+    body.tk-preview-still #editor .tk-partial::after { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      #editor .tk-fresh, #editor .tk-partial::after { animation: none; }
+    }
+
+    @keyframes tk-blink { to { visibility: hidden; } }
+
+    /* The paragraph being dictated into carries a steady ember bar in the
+       left margin for its full height, so it shows where the dictation
+       started and how far it has run. */
+    #editor .cm-line:has(.tk-partial) { position: relative; }
+    #editor .cm-line:has(.tk-partial)::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 0.3em;
+      bottom: 0.3em;
+      width: 2px;
+      border-radius: 1px;
+      background: rgba(212, 146, 54, 0.7);
+    }
+
+    /* While dictating, the rest of the page steps back. */
+    body.tk-dictating #editor .cm-line { opacity: 0.5; }
+    body.tk-dictating #editor .cm-line:has(.tk-partial) { opacity: 1; }
+
+    /* With the box docked at the top, the page starts below it. */
+    body.tk-dock-top:not(.tk-focus) #editor .cm-content { padding-top: 112px !important; }
+
+    /* Focus mode hides the app's chrome; the page itself is unchanged.
+       Two opt-in settings go further. Dim: the paragraph under the caret
+       keeps full ink and the rest steps back (lines under review or being
+       dictated into never dim). Typewriter: the caret line rides at
+       mid-screen, so the page gets half a screen of room at each end. */
+    #editor .cm-line { transition: opacity 260ms ease; }
+    body.tk-focus.tk-typewriter #editor .cm-content { padding: 50vh 0 50vh !important; }
+    body.tk-focus.tk-dim #editor .cm-line { opacity: 0.26; }
+    body.tk-focus.tk-dim #editor .cm-line.tk-focus-line,
+    body.tk-focus.tk-dim #editor .cm-line:has(.talkie-review),
+    body.tk-focus.tk-dim #editor .cm-line:has(.tk-review-insert),
+    body.tk-focus.tk-dim #editor .cm-line:has(.tk-review-ghost),
+    body.tk-focus.tk-dim #editor .cm-line:has(.tk-partial) { opacity: 1; }
+
+    /* A selection is what a spoken or typed edit will change, so it gets
+       a quiet outline as well as the wash. */
+    #editor .cm-selectionBackground {
+      box-shadow: inset 0 0 0 1px rgba(96, 86, 176, 0.38);
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="editor" role="textbox" aria-multiline="true"></div>
+  <script src="editor.js"></script>
+</body>
+</html>

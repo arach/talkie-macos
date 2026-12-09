@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- UNSANDBOXED: Power user app needs full capabilities -->
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+
+	<!-- Allow sending Apple Events for workflows and automation -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+
+	<!-- Allow network access for API calls and services -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+
+	<!-- Microphone access for voice memo recording -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+
+	<!-- Camera access for face video bubble -->
+	<key>com.apple.security.device.camera</key>
+	<true/>
+
+
+	<!-- TLK-039 Lane F: shared Keychain access group, so TalkieAgent can read
+	     the provider credentials Talkie writes instead of a plaintext
+	     UserDefaults mirror.
+
+	     DISABLED BY DEFAULT — blocked on TalkieAgent provisioning, not on code.
+	     `keychain-access-groups` is a profile-restricted entitlement, so Xcode
+	     demands a provisioning profile for every target that declares it.
+	       - Talkie is ready: "Mac Team Provisioning Profile: to.talkie.app.mac.dev"
+	         already grants keychain-access-groups ["2U83JFPW66.*"], which covers
+	         2U83JFPW66.to.talkie.shared.
+	       - TalkieAgent has NO profile at all (to.talkie.app.agent /
+	         to.talkie.agent.dev are
+	         unprovisioned; the target signs manually with
+	         PROVISIONING_PROFILE_SPECIFIER = ""). Uncommenting here without one
+	         fails the build with "TalkieAgent requires a provisioning profile".
+
+	     To enable — do it for Talkie AND TalkieAgent together, since a one-sided
+	     group means the app writes where the Agent cannot read:
+	       1. Create Mac Development profiles for to.talkie.agent.dev and
+	          to.talkie.app.agent with the Keychain Sharing capability.
+	       2. Uncomment this block in Talkie.entitlements,
+	          Talkie.Release.entitlements, and TalkieAgent.entitlements.
+	       3. Set the agent's PROVISIONING_PROFILE_SPECIFIER to those profiles.
+	     No code change is needed: TalkieSharedKeychain reads the granted group
+	     out of the process entitlements at runtime and migrates the existing
+	     ungrouped item into the group on first read.
+
+	     Until then both processes share the ungrouped login-keychain item under
+	     service "to.talkie.shared" — off the plaintext mirror, cross-process
+	     readable, subject to a one-time keychain ACL prompt on the Agent side.
+
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(TALKIE_KEYCHAIN_SHARED_GROUP)</string>
+	</array>
+	-->
+</dict>
+</plist>

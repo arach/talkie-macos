@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- UNSANDBOXED, like the other Talkie helpers: the recorder writes into
+	     the shared Application Support session directories. -->
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+
+	<!-- The recorder's entire privilege surface: the microphone. System-audio
+	     capture is granted through TCC (System Audio Recording), not an
+	     entitlement. No network, no camera, no automation — nothing else. -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+</dict>
+</plist>

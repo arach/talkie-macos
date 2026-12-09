@@ -1,0 +1,479 @@
+{
+ "title": "Platform sync",
+ "duration": 301.782,
+ "turns": [
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 0.0,
+   "end": 4.412,
+   "text": "Alright, I think that's everyone. Let's start with what's left over from Monday."
+  },
+  {
+   "speakerID": "remote_0",
+   "speakerLabel": "Dana",
+   "start": 4.762,
+   "end": 10.242,
+   "text": "Three things still open. None of them are blocking anyone, which is why they've been open since Monday."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 10.592,
+   "end": 12.867,
+   "text": "That's a fair criticism of me specifically."
+  },
+  {
+   "speakerID": "remote_1",
+   "speakerLabel": "Priya",
+   "start": 13.217,
+   "end": 16.84,
+   "text": "The logging change went in Friday. I'd close that one out."
+  },
+  {
+   "speakerID": "remote_0",
+   "speakerLabel": "Dana",
+   "start": 17.19,
+   "end": 20.348,
+   "text": "Good. Then it's the retry policy and the staging certificate."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 20.698,
+   "end": 25.481,
+   "text": "Staging cert I can do this afternoon, it's a ten minute job I keep not doing."
+  },
+  {
+   "speakerID": "remote_1",
+   "speakerLabel": "Priya",
+   "start": 25.831,
+   "end": 31.079,
+   "text": "Retry policy needs a decision, not a task. Someone has to say what the ceiling is."
+  },
+  {
+   "speakerID": "remote_0",
+   "speakerLabel": "Dana",
+   "start": 31.429,
+   "end": 33.704,
+   "text": "Park it, we'll come back to it if there's time."
+  },
+  {
+   "speakerID": "remote_2",
+   "speakerLabel": "Marco",
+   "start": 42.704,
+   "end": 47.209,
+   "text": "Can I take the pricing page while everyone's here? The copy is basically agreed."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 47.559,
+   "end": 48.209,
+   "text": "Go ahead."
+  },
+  {
+   "speakerID": "remote_2",
+   "speakerLabel": "Marco",
+   "start": 48.559,
+   "end": 55.154,
+   "text": "The three tiers stay. What changed is we stopped calling the middle one Pro, because nobody knew what it meant."
+  },
+  {
+   "speakerID": "remote_0",
+   "speakerLabel": "Dana",
+   "start": 55.504,
+   "end": 56.525,
+   "text": "What is it now?"
+  },
+  {
+   "speakerID": "remote_2",
+   "speakerLabel": "Marco",
+   "start": 56.875,
+   "end": 63.516,
+   "text": "Team. Which is boring, but people understand it instantly, and that seems worth more than being clever."
+  },
+  {
+   "speakerID": "remote_3",
+   "speakerLabel": "Ana",
+   "start": 63.866,
+   "end": 69.067,
+   "text": "I'd push back slightly. Team implies seats, and our middle tier isn't priced per seat."
+  },
+  {
+   "speakerID": "remote_2",
+   "speakerLabel": "Marco",
+   "start": 69.417,
+   "end": 70.3,
+   "text": "That's true."
+  },
+  {
+   "speakerID": "remote_3",
+   "speakerLabel": "Ana",
+   "start": 70.65,
+   "end": 74.365,
+   "text": "So you're solving a naming problem by creating a pricing-model problem."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 74.715,
+   "end": 76.619,
+   "text": "Is that fatal or is that a footnote?"
+  },
+  {
+   "speakerID": "remote_3",
+   "speakerLabel": "Ana",
+   "start": 76.969,
+   "end": 82.449,
+   "text": "It's a footnote if the page says clearly that it's a flat rate. It's fatal if we let people assume."
+  },
+  {
+   "speakerID": "remote_2",
+   "speakerLabel": "Marco",
+   "start": 82.799,
+   "end": 86.607,
+   "text": "I can make that explicit in the tier header. That's a small change."
+  },
+  {
+   "speakerID": "remote_0",
+   "speakerLabel": "Dana",
+   "start": 86.957,
+   "end": 94.062,
+   "text": "The table is still the contested part, not the names. We've been going back and forth on whether to show the comparison grid at all."
+  },
+  {
+   "speakerID": "remote_2",
+   "speakerLabel": "Marco",
+   "start": 94.412,
+   "end": 99.567,
+   "text": "I want to cut it. It's the single biggest thing on the page and I don't think anyone reads it."
+  },
+  {
+   "speakerID": "remote_3",
+   "speakerLabel": "Ana",
+   "start": 99.917,
+   "end": 104.375,
+   "text": "People absolutely read it, they just read it after they've already decided."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 104.725,
+   "end": 109.648,
+   "text": "Then it isn't doing the job we built it for. Let's cut it and see if conversion moves."
+  },
+  {
+   "speakerID": "remote_2",
+   "speakerLabel": "Marco",
+   "start": 109.998,
+   "end": 110.973,
+   "text": "I'll take that."
+  },
+  {
+   "speakerID": "remote_1",
+   "speakerLabel": "Priya",
+   "start": 121.973,
+   "end": 136.166,
+   "text": "Let me just share this so you can see it rather than me describing it. So this is the current flow. And then this happens, which is the part I don't like. And it does that every single time, regardless of what you clicked."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 148.166,
+   "end": 151.51,
+   "text": "Okay. The actual reason we're all here. We need a cutover date."
+  },
+  {
+   "speakerID": "remote_0",
+   "speakerLabel": "Dana",
+   "start": 151.86,
+   "end": 153.253,
+   "text": "I've been dreading this part."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 153.603,
+   "end": 154.903,
+   "text": "I know. Let's just do it."
+  },
+  {
+   "speakerID": "remote_3",
+   "speakerLabel": "Ana",
+   "start": 155.253,
+   "end": 159.154,
+   "text": "What's the rollback window, realistically? Not the one in the document."
+  },
+  {
+   "speakerID": "remote_0",
+   "speakerLabel": "Dana",
+   "start": 159.504,
+   "end": 163.823,
+   "text": "Realistically, about four hours before the write volume makes going back expensive."
+  },
+  {
+   "speakerID": "remote_2",
+   "speakerLabel": "Marco",
+   "start": 164.173,
+   "end": 165.659,
+   "text": "Four hours is not a lot."
+  },
+  {
+   "speakerID": "remote_0",
+   "speakerLabel": "Dana",
+   "start": 166.009,
+   "end": 170.514,
+   "text": "It's four hours of us watching dashboards, so it's plenty if we're actually watching."
+  },
+  {
+   "speakerID": "remote_1",
+   "speakerLabel": "Priya",
+   "start": 170.864,
+   "end": 175.043,
+   "text": "The last one we did on a Tuesday and it was miserable for everybody."
+  },
+  {
+   "speakerID": "remote_3",
+   "speakerLabel": "Ana",
+   "start": 175.393,
+   "end": 180.037,
+   "text": "It was miserable because we did it during business hours, not because it was Tuesday."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 180.387,
+   "end": 181.455,
+   "text": "So the weekend."
+  },
+  {
+   "speakerID": "remote_0",
+   "speakerLabel": "Dana",
+   "start": 181.805,
+   "end": 186.589,
+   "text": "The weekend of the fourteenth works. The one after is a holiday in two of our regions."
+  },
+  {
+   "speakerID": "remote_2",
+   "speakerLabel": "Marco",
+   "start": 186.939,
+   "end": 190.236,
+   "text": "And the one before is too soon, we'd be rushing the dry run."
+  },
+  {
+   "speakerID": "remote_3",
+   "speakerLabel": "Ana",
+   "start": 190.586,
+   "end": 196.623,
+   "text": "I want a read-only Friday before it. If we go in with writes still landing, four hours becomes two."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 196.973,
+   "end": 199.899,
+   "text": "Is a read-only Friday actually acceptable to support?"
+  },
+  {
+   "speakerID": "remote_1",
+   "speakerLabel": "Priya",
+   "start": 200.249,
+   "end": 203.128,
+   "text": "For one day, with notice, yes. Two days, no."
+  },
+  {
+   "speakerID": "remote_3",
+   "speakerLabel": "Ana",
+   "start": 203.478,
+   "end": 205.336,
+   "text": "One day is all I'm asking for."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 205.686,
+   "end": 210.701,
+   "text": "Then that's the decision. Cutover the weekend of the fourteenth, read-only from Friday morning."
+  },
+  {
+   "speakerID": "remote_0",
+   "speakerLabel": "Dana",
+   "start": 211.051,
+   "end": 213.466,
+   "text": "I'll put the dry run on the Wednesday before."
+  },
+  {
+   "speakerID": "remote_2",
+   "speakerLabel": "Marco",
+   "start": 213.816,
+   "end": 216.881,
+   "text": "And I'll write the customer notice this week so it isn't a scramble."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 217.231,
+   "end": 220.621,
+   "text": "Good. That's the thing I wanted out of this meeting."
+  },
+  {
+   "speakerID": "remote_1",
+   "speakerLabel": "Priya",
+   "start": 230.621,
+   "end": 233.919,
+   "text": "Can I do the escalation list quickly while we're here?"
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 234.269,
+   "end": 234.919,
+   "text": "Quickly."
+  },
+  {
+   "speakerID": "remote_1",
+   "speakerLabel": "Priya",
+   "start": 235.269,
+   "end": 240.145,
+   "text": "Top five. Two of them are the same underlying bug, which I only worked out yesterday."
+  },
+  {
+   "speakerID": "remote_0",
+   "speakerLabel": "Dana",
+   "start": 240.495,
+   "end": 241.377,
+   "text": "Which bug?"
+  },
+  {
+   "speakerID": "remote_1",
+   "speakerLabel": "Priya",
+   "start": 241.727,
+   "end": 249.576,
+   "text": "The timezone one. It presents completely differently depending on where the account was created, so it looked like two problems."
+  },
+  {
+   "speakerID": "remote_0",
+   "speakerLabel": "Dana",
+   "start": 249.926,
+   "end": 252.48,
+   "text": "That's a good catch. That's been open for a while."
+  },
+  {
+   "speakerID": "remote_1",
+   "speakerLabel": "Priya",
+   "start": 252.83,
+   "end": 259.657,
+   "text": "Two of the remaining three need engineering. The last one is a documentation gap and I'll just fix the doc."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 260.007,
+   "end": 262.004,
+   "text": "Send me the two and I'll get them scheduled."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 270.004,
+   "end": 275.484,
+   "text": "Right, let's close. Owners. Marco has the pricing table and the customer notice."
+  },
+  {
+   "speakerID": "remote_2",
+   "speakerLabel": "Marco",
+   "start": 275.834,
+   "end": 276.344,
+   "text": "Got it."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 276.694,
+   "end": 282.639,
+   "text": "Dana has the dry run on the Wednesday. Priya has the two escalations coming to me, and the doc fix."
+  },
+  {
+   "speakerID": "remote_1",
+   "speakerLabel": "Priya",
+   "start": 282.989,
+   "end": 283.639,
+   "text": "Yes."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 283.989,
+   "end": 288.308,
+   "text": "And I owe everyone the staging certificate, which I have now said out loud twice."
+  },
+  {
+   "speakerID": "remote_0",
+   "speakerLabel": "Dana",
+   "start": 288.658,
+   "end": 289.68,
+   "text": "We'll be checking."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 290.03,
+   "end": 294.534,
+   "text": "The retry policy is still unowned. We parked it and never came back to it."
+  },
+  {
+   "speakerID": "remote_3",
+   "speakerLabel": "Ana",
+   "start": 294.884,
+   "end": 297.578,
+   "text": "I'll take it, but I'm not going to get to it this week."
+  },
+  {
+   "speakerID": "local",
+   "speakerLabel": "You (mic)",
+   "start": 297.928,
+   "end": 301.782,
+   "text": "That's fine, it's been open since Monday anyway. Thanks everyone."
+  }
+ ],
+ "pauses": [
+  {
+   "start": 136.166,
+   "end": 148.166
+  }
+ ],
+ "blocks": [
+  {
+   "topic": "Standup carryover",
+   "start": 0.0,
+   "end": 33.704
+  },
+  {
+   "topic": "Pricing page rewrite",
+   "start": 42.704,
+   "end": 110.973
+  },
+  {
+   "topic": "Screen share, mostly quiet",
+   "start": 121.973,
+   "end": 136.166
+  },
+  {
+   "topic": "Migration cutover date",
+   "start": 148.166,
+   "end": 220.621
+  },
+  {
+   "topic": "Support escalation backlog",
+   "start": 230.621,
+   "end": 262.004
+  },
+  {
+   "topic": "Wrap and owners",
+   "start": 270.004,
+   "end": 301.782
+  }
+ ],
+ "transcript": "You (mic): Alright, I think that's everyone. Let's start with what's left over from Monday.\nDana: Three things still open. None of them are blocking anyone, which is why they've been open since Monday.\nYou (mic): That's a fair criticism of me specifically.\nPriya: The logging change went in Friday. I'd close that one out.\nDana: Good. Then it's the retry policy and the staging certificate.\nYou (mic): Staging cert I can do this afternoon, it's a ten minute job I keep not doing.\nPriya: Retry policy needs a decision, not a task. Someone has to say what the ceiling is.\nDana: Park it, we'll come back to it if there's time.\nMarco: Can I take the pricing page while everyone's here? The copy is basically agreed.\nYou (mic): Go ahead.\nMarco: The three tiers stay. What changed is we stopped calling the middle one Pro, because nobody knew what it meant.\nDana: What is it now?\nMarco: Team. Which is boring, but people understand it instantly, and that seems worth more than being clever.\nAna: I'd push back slightly. Team implies seats, and our middle tier isn't priced per seat.\nMarco: That's true.\nAna: So you're solving a naming problem by creating a pricing-model problem.\nYou (mic): Is that fatal or is that a footnote?\nAna: It's a footnote if the page says clearly that it's a flat rate. It's fatal if we let people assume.\nMarco: I can make that explicit in the tier header. That's a small change.\nDana: The table is still the contested part, not the names. We've been going back and forth on whether to show the comparison grid at all.\nMarco: I want to cut it. It's the single biggest thing on the page and I don't think anyone reads it.\nAna: People absolutely read it, they just read it after they've already decided.\nYou (mic): Then it isn't doing the job we built it for. Let's cut it and see if conversion moves.\nMarco: I'll take that.\nPriya: Let me just share this so you can see it rather than me describing it. So this is the current flow. And then this happens, which is the part I don't like. And it does that every single time, regardless of what you clicked.\nYou (mic): Okay. The actual reason we're all here. We need a cutover date.\nDana: I've been dreading this part.\nYou (mic): I know. Let's just do it.\nAna: What's the rollback window, realistically? Not the one in the document.\nDana: Realistically, about four hours before the write volume makes going back expensive.\nMarco: Four hours is not a lot.\nDana: It's four hours of us watching dashboards, so it's plenty if we're actually watching.\nPriya: The last one we did on a Tuesday and it was miserable for everybody.\nAna: It was miserable because we did it during business hours, not because it was Tuesday.\nYou (mic): So the weekend.\nDana: The weekend of the fourteenth works. The one after is a holiday in two of our regions.\nMarco: And the one before is too soon, we'd be rushing the dry run.\nAna: I want a read-only Friday before it. If we go in with writes still landing, four hours becomes two.\nYou (mic): Is a read-only Friday actually acceptable to support?\nPriya: For one day, with notice, yes. Two days, no.\nAna: One day is all I'm asking for.\nYou (mic): Then that's the decision. Cutover the weekend of the fourteenth, read-only from Friday morning.\nDana: I'll put the dry run on the Wednesday before.\nMarco: And I'll write the customer notice this week so it isn't a scramble.\nYou (mic): Good. That's the thing I wanted out of this meeting.\nPriya: Can I do the escalation list quickly while we're here?\nYou (mic): Quickly.\nPriya: Top five. Two of them are the same underlying bug, which I only worked out yesterday.\nDana: Which bug?\nPriya: The timezone one. It presents completely differently depending on where the account was created, so it looked like two problems.\nDana: That's a good catch. That's been open for a while.\nPriya: Two of the remaining three need engineering. The last one is a documentation gap and I'll just fix the doc.\nYou (mic): Send me the two and I'll get them scheduled.\nYou (mic): Right, let's close. Owners. Marco has the pricing table and the customer notice.\nMarco: Got it.\nYou (mic): Dana has the dry run on the Wednesday. Priya has the two escalations coming to me, and the doc fix.\nPriya: Yes.\nYou (mic): And I owe everyone the staging certificate, which I have now said out loud twice.\nDana: We'll be checking.\nYou (mic): The retry policy is still unowned. We parked it and never came back to it.\nAna: I'll take it, but I'm not going to get to it this week.\nYou (mic): That's fine, it's been open since Monday anyway. Thanks everyone."
+}

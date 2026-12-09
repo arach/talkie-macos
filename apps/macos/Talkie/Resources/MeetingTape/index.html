@@ -1,0 +1,28 @@
+<!doctype html>
+<!--
+  MEETING TAPE HOST CONTRACT
+  --------------------------
+  The page consumes exactly one digest through window.__TALKIE_DIGEST__.
+  The WKWebView host injects that object at document start, plus optional
+  window.__TALKIE_TAPE_CONFIG__ = { mode, currentTime, identityLimit }.
+
+  Browser development needs no host or build step:
+    1. ?digest=<URL> fetches a talkie.meeting.digest/3 document.
+    2. Otherwise ./fixture.json is loaded and the complete detail tape renders.
+
+  Clicking a passage posts { seconds } to
+  window.webkit.messageHandlers.meetingTape when that bridge exists.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Talkie Meeting Tape</title>
+  <link rel="stylesheet" href="tape.css">
+</head>
+<body>
+  <main id="tape" aria-live="polite"><p class="loading">THREADING TAPE…</p></main>
+  <script src="fixture.js"></script>
+  <script src="tape.js"></script>
+</body>
+</html>

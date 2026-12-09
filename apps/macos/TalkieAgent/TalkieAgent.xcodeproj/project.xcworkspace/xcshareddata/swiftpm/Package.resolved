@@ -1,0 +1,31 @@
+{
+  "originHash" : "23d43e17f0a715fd5a0cb5378023c7db9b792dbf36a10e58cdd9e52c73ac3e0c",
+  "pins" : [
+    {
+      "identity" : "grdb.swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/groue/GRDB.swift.git",
+      "state" : {
+        "revision" : "aa0079aeb82a4bf00324561a40bffe68c6fe1c26",
+        "version" : "7.9.0"
+      }
+    },
+    {
+      "identity" : "hudson",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hudsonkit/hudson.git",
+      "state" : {
+        "revision" : "a713d03f050e2e9f317450c65fa5d0422b804b06"
+      }
+    },
+    {
+      "identity" : "vox",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hudsonkit/vox.git",
+      "state" : {
+        "revision" : "01d5ecea71bb4364debda600410ae82ab5a5351c"
+      }
+    }
+  ],
+  "version" : 3
+}

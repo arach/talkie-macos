@@ -1,0 +1,671 @@
+{
+  "schema": "talkie.meeting.digest/3",
+  "meetingId": "fixture-3voice",
+  "title": "Platform sync (3 remote voices)",
+  "createdAt": null,
+  "generatedAt": "2026-08-24T16:51:54.310Z",
+  "duration": 301.782,
+  "generator": {
+    "name": "talkie-server/meeting-digest",
+    "algo": "largest-gap-jump",
+    "jumpRatio": 3,
+    "minimumPassageSeconds": 30,
+    "audioRevision": null
+  },
+  "voices": [
+    {
+      "id": "local",
+      "label": "You (mic)",
+      "speakingTime": 62.739,
+      "share": 0.321,
+      "turnCount": 19
+    },
+    {
+      "id": "remote_1",
+      "label": "Priya",
+      "speakingTime": 53.622,
+      "share": 0.275,
+      "turnCount": 10
+    },
+    {
+      "id": "remote_0",
+      "label": "Dana",
+      "speakingTime": 40.913,
+      "share": 0.21,
+      "turnCount": 13
+    },
+    {
+      "id": "remote_3",
+      "label": "Ana",
+      "speakingTime": 37.988,
+      "share": 0.195,
+      "turnCount": 9
+    }
+  ],
+  "passages": [
+    {
+      "index": 0,
+      "start": 0,
+      "end": 47.559,
+      "energy": 0.639,
+      "voices": [
+        "local",
+        "remote_0",
+        "remote_1"
+      ],
+      "shares": {
+        "local": 11.47,
+        "remote_0": 10.913,
+        "remote_1": 8.871
+      },
+      "excerpt": "Alright, I think that's everyone. Let's start with what's left over from Monday.",
+      "title": null,
+      "summary": null,
+      "turns": [
+        {
+          "voice": "local",
+          "start": 0,
+          "end": 4.412,
+          "text": "Alright, I think that's everyone. Let's start with what's left over from Monday."
+        },
+        {
+          "voice": "remote_0",
+          "start": 4.762,
+          "end": 10.242,
+          "text": "Three things still open. None of them are blocking anyone, which is why they've been open since Monday."
+        },
+        {
+          "voice": "local",
+          "start": 10.592,
+          "end": 12.867,
+          "text": "That's a fair criticism of me specifically."
+        },
+        {
+          "voice": "remote_1",
+          "start": 13.217,
+          "end": 16.84,
+          "text": "The logging change went in Friday. I'd close that one out."
+        },
+        {
+          "voice": "remote_0",
+          "start": 17.19,
+          "end": 20.348,
+          "text": "Good. Then it's the retry policy and the staging certificate."
+        },
+        {
+          "voice": "local",
+          "start": 20.698,
+          "end": 25.481,
+          "text": "Staging cert I can do this afternoon, it's a ten minute job I keep not doing."
+        },
+        {
+          "voice": "remote_1",
+          "start": 25.831,
+          "end": 31.079,
+          "text": "Retry policy needs a decision, not a task. Someone has to say what the ceiling is."
+        },
+        {
+          "voice": "remote_0",
+          "start": 31.429,
+          "end": 33.704,
+          "text": "Park it, we'll come back to it if there's time."
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "start": 47.559,
+      "end": 99.917,
+      "energy": 0.49,
+      "voices": [
+        "local",
+        "remote_0",
+        "remote_3"
+      ],
+      "shares": {
+        "local": 2.554,
+        "remote_0": 8.126,
+        "remote_3": 14.396
+      },
+      "excerpt": "Go ahead.",
+      "title": null,
+      "summary": null,
+      "turns": [
+        {
+          "voice": "local",
+          "start": 47.559,
+          "end": 48.209,
+          "text": "Go ahead."
+        },
+        {
+          "voice": "remote_0",
+          "start": 55.504,
+          "end": 56.525,
+          "text": "What is it now?"
+        },
+        {
+          "voice": "remote_3",
+          "start": 63.866,
+          "end": 69.067,
+          "text": "I'd push back slightly. Team implies seats, and our middle tier isn't priced per seat."
+        },
+        {
+          "voice": "remote_3",
+          "start": 70.65,
+          "end": 74.365,
+          "text": "So you're solving a naming problem by creating a pricing-model problem."
+        },
+        {
+          "voice": "local",
+          "start": 74.715,
+          "end": 76.619,
+          "text": "Is that fatal or is that a footnote?"
+        },
+        {
+          "voice": "remote_3",
+          "start": 76.969,
+          "end": 82.449,
+          "text": "It's a footnote if the page says clearly that it's a flat rate. It's fatal if we let people assume."
+        },
+        {
+          "voice": "remote_0",
+          "start": 86.957,
+          "end": 94.062,
+          "text": "The table is still the contested part, not the names. We've been going back and forth on whether to show the comparison grid at all."
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "start": 99.917,
+      "end": 136.166,
+      "energy": 0.376,
+      "voices": [
+        "remote_3",
+        "local",
+        "remote_1"
+      ],
+      "shares": {
+        "remote_3": 4.458,
+        "local": 4.923,
+        "remote_1": 14.193
+      },
+      "excerpt": "People absolutely read it, they just read it after they've already decided.",
+      "title": null,
+      "summary": null,
+      "turns": [
+        {
+          "voice": "remote_3",
+          "start": 99.917,
+          "end": 104.375,
+          "text": "People absolutely read it, they just read it after they've already decided."
+        },
+        {
+          "voice": "local",
+          "start": 104.725,
+          "end": 109.648,
+          "text": "Then it isn't doing the job we built it for. Let's cut it and see if conversion moves."
+        },
+        {
+          "voice": "remote_1",
+          "start": 121.973,
+          "end": 136.166,
+          "text": "Let me just share this so you can see it rather than me describing it. So this is the current flow. And then this happens, which is the part I don't like. And it does that every single time, regardless of what you clicked."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "start": 136.166,
+      "end": 190.586,
+      "energy": 0.723,
+      "voices": [
+        "local",
+        "remote_0",
+        "remote_3",
+        "remote_1"
+      ],
+      "shares": {
+        "local": 5.712,
+        "remote_0": 15.001,
+        "remote_3": 8.545,
+        "remote_1": 4.179
+      },
+      "excerpt": "Okay. The actual reason we're all here. We need a cutover date.",
+      "title": null,
+      "summary": null,
+      "turns": [
+        {
+          "voice": "local",
+          "start": 148.166,
+          "end": 151.51,
+          "text": "Okay. The actual reason we're all here. We need a cutover date."
+        },
+        {
+          "voice": "remote_0",
+          "start": 151.86,
+          "end": 153.253,
+          "text": "I've been dreading this part."
+        },
+        {
+          "voice": "local",
+          "start": 153.603,
+          "end": 154.903,
+          "text": "I know. Let's just do it."
+        },
+        {
+          "voice": "remote_3",
+          "start": 155.253,
+          "end": 159.154,
+          "text": "What's the rollback window, realistically? Not the one in the document."
+        },
+        {
+          "voice": "remote_0",
+          "start": 159.504,
+          "end": 163.823,
+          "text": "Realistically, about four hours before the write volume makes going back expensive."
+        },
+        {
+          "voice": "remote_0",
+          "start": 166.009,
+          "end": 170.514,
+          "text": "It's four hours of us watching dashboards, so it's plenty if we're actually watching."
+        },
+        {
+          "voice": "remote_1",
+          "start": 170.864,
+          "end": 175.043,
+          "text": "The last one we did on a Tuesday and it was miserable for everybody."
+        },
+        {
+          "voice": "remote_3",
+          "start": 175.393,
+          "end": 180.037,
+          "text": "It was miserable because we did it during business hours, not because it was Tuesday."
+        },
+        {
+          "voice": "local",
+          "start": 180.387,
+          "end": 181.455,
+          "text": "So the weekend."
+        },
+        {
+          "voice": "remote_0",
+          "start": 181.805,
+          "end": 186.589,
+          "text": "The weekend of the fourteenth works. The one after is a holiday in two of our regions."
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "start": 190.586,
+      "end": 230.621,
+      "energy": 0.724,
+      "voices": [
+        "remote_3",
+        "local",
+        "remote_1",
+        "remote_0"
+      ],
+      "shares": {
+        "remote_3": 7.895,
+        "local": 11.331,
+        "remote_1": 2.879,
+        "remote_0": 2.415
+      },
+      "excerpt": "I want a read-only Friday before it. If we go in with writes still landing, four…",
+      "title": null,
+      "summary": null,
+      "turns": [
+        {
+          "voice": "remote_3",
+          "start": 190.586,
+          "end": 196.623,
+          "text": "I want a read-only Friday before it. If we go in with writes still landing, four hours becomes two."
+        },
+        {
+          "voice": "local",
+          "start": 196.973,
+          "end": 199.899,
+          "text": "Is a read-only Friday actually acceptable to support?"
+        },
+        {
+          "voice": "remote_1",
+          "start": 200.249,
+          "end": 203.128,
+          "text": "For one day, with notice, yes. Two days, no."
+        },
+        {
+          "voice": "remote_3",
+          "start": 203.478,
+          "end": 205.336,
+          "text": "One day is all I'm asking for."
+        },
+        {
+          "voice": "local",
+          "start": 205.686,
+          "end": 210.701,
+          "text": "Then that's the decision. Cutover the weekend of the fourteenth, read-only from Friday morning."
+        },
+        {
+          "voice": "remote_0",
+          "start": 211.051,
+          "end": 213.466,
+          "text": "I'll put the dry run on the Wednesday before."
+        },
+        {
+          "voice": "local",
+          "start": 217.231,
+          "end": 220.621,
+          "text": "Good. That's the thing I wanted out of this meeting."
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "start": 230.621,
+      "end": 270.004,
+      "energy": 0.621,
+      "voices": [
+        "remote_1",
+        "local",
+        "remote_0"
+      ],
+      "shares": {
+        "remote_1": 22.85,
+        "local": 2.647,
+        "remote_0": 3.436
+      },
+      "excerpt": "Can I do the escalation list quickly while we're here?",
+      "title": null,
+      "summary": null,
+      "turns": [
+        {
+          "voice": "remote_1",
+          "start": 230.621,
+          "end": 233.919,
+          "text": "Can I do the escalation list quickly while we're here?"
+        },
+        {
+          "voice": "local",
+          "start": 234.269,
+          "end": 234.919,
+          "text": "Quickly."
+        },
+        {
+          "voice": "remote_1",
+          "start": 235.269,
+          "end": 240.145,
+          "text": "Top five. Two of them are the same underlying bug, which I only worked out yesterday."
+        },
+        {
+          "voice": "remote_0",
+          "start": 240.495,
+          "end": 241.377,
+          "text": "Which bug?"
+        },
+        {
+          "voice": "remote_1",
+          "start": 241.727,
+          "end": 249.576,
+          "text": "The timezone one. It presents completely differently depending on where the account was created, so it looked like two problems."
+        },
+        {
+          "voice": "remote_0",
+          "start": 249.926,
+          "end": 252.48,
+          "text": "That's a good catch. That's been open for a while."
+        },
+        {
+          "voice": "remote_1",
+          "start": 252.83,
+          "end": 259.657,
+          "text": "Two of the remaining three need engineering. The last one is a documentation gap and I'll just fix the doc."
+        },
+        {
+          "voice": "local",
+          "start": 260.007,
+          "end": 262.004,
+          "text": "Send me the two and I'll get them scheduled."
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "start": 270.004,
+      "end": 301.782,
+      "energy": 0.746,
+      "voices": [
+        "local",
+        "remote_1",
+        "remote_0",
+        "remote_3"
+      ],
+      "shares": {
+        "local": 24.102,
+        "remote_1": 0.65,
+        "remote_0": 1.022,
+        "remote_3": 2.694
+      },
+      "excerpt": "Right, let's close. Owners. Marco has the pricing table and the customer notice.",
+      "title": null,
+      "summary": null,
+      "turns": [
+        {
+          "voice": "local",
+          "start": 270.004,
+          "end": 275.484,
+          "text": "Right, let's close. Owners. Marco has the pricing table and the customer notice."
+        },
+        {
+          "voice": "local",
+          "start": 276.694,
+          "end": 282.639,
+          "text": "Dana has the dry run on the Wednesday. Priya has the two escalations coming to me, and the doc fix."
+        },
+        {
+          "voice": "remote_1",
+          "start": 282.989,
+          "end": 283.639,
+          "text": "Yes."
+        },
+        {
+          "voice": "local",
+          "start": 283.989,
+          "end": 288.308,
+          "text": "And I owe everyone the staging certificate, which I have now said out loud twice."
+        },
+        {
+          "voice": "remote_0",
+          "start": 288.658,
+          "end": 289.68,
+          "text": "We'll be checking."
+        },
+        {
+          "voice": "local",
+          "start": 290.03,
+          "end": 294.534,
+          "text": "The retry policy is still unowned. We parked it and never came back to it."
+        },
+        {
+          "voice": "remote_3",
+          "start": 294.884,
+          "end": 297.578,
+          "text": "I'll take it, but I'm not going to get to it this week."
+        },
+        {
+          "voice": "local",
+          "start": 297.928,
+          "end": 301.782,
+          "text": "That's fine, it's been open since Monday anyway. Thanks everyone."
+        }
+      ]
+    }
+  ],
+  "energy": {
+    "start": 0,
+    "end": 301.782,
+    "algo": "velocity-voices-density/1",
+    "peak": 0.974,
+    "values": [
+      0.74,
+      0.789,
+      0.758,
+      0.796,
+      0.769,
+      0.801,
+      0.778,
+      0.758,
+      0.805,
+      0.802,
+      0.738,
+      0.722,
+      0.705,
+      0.641,
+      0.578,
+      0.561,
+      0.551,
+      0.536,
+      0.472,
+      0.456,
+      0.446,
+      0.434,
+      0.417,
+      0.278,
+      0.34,
+      0.356,
+      0.373,
+      0.382,
+      0.393,
+      0.41,
+      0.474,
+      0.534,
+      0.499,
+      0.515,
+      0.519,
+      0.516,
+      0.519,
+      0.536,
+      0.552,
+      0.568,
+      0.553,
+      0.536,
+      0.577,
+      0.583,
+      0.583,
+      0.583,
+      0.536,
+      0.533,
+      0.517,
+      0.462,
+      0.462,
+      0.454,
+      0.438,
+      0.421,
+      0.546,
+      0.436,
+      0.453,
+      0.469,
+      0.469,
+      0.469,
+      0.347,
+      0.333,
+      0.193,
+      0.193,
+      0.193,
+      0.193,
+      0.193,
+      0.333,
+      0.471,
+      0.519,
+      0.641,
+      0.641,
+      0.688,
+      0.688,
+      0.688,
+      0.671,
+      0.559,
+      0.576,
+      0.715,
+      0.732,
+      0.795,
+      0.812,
+      0.814,
+      0.861,
+      0.814,
+      0.767,
+      0.756,
+      0.693,
+      0.737,
+      0.737,
+      0.754,
+      0.802,
+      0.802,
+      0.802,
+      0.849,
+      0.849,
+      0.849,
+      0.849,
+      0.802,
+      0.799,
+      0.782,
+      0.781,
+      0.798,
+      0.794,
+      0.777,
+      0.76,
+      0.697,
+      0.68,
+      0.677,
+      0.629,
+      0.602,
+      0.602,
+      0.602,
+      0.649,
+      0.602,
+      0.618,
+      0.63,
+      0.628,
+      0.637,
+      0.701,
+      0.718,
+      0.734,
+      0.749,
+      0.805,
+      0.789,
+      0.679,
+      0.662,
+      0.645,
+      0.55,
+      0.55,
+      0.547,
+      0.539,
+      0.491,
+      0.492,
+      0.416,
+      0.465,
+      0.465,
+      0.537,
+      0.587,
+      0.602,
+      0.74,
+      0.755,
+      0.821,
+      0.823,
+      0.842,
+      0.867,
+      0.903,
+      0.935,
+      0.974,
+      0.786,
+      0.828
+    ]
+  },
+  "pauses": [
+    {
+      "start": 136.166,
+      "end": 148.166
+    }
+  ]
+}

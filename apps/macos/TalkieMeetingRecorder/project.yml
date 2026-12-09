@@ -1,0 +1,74 @@
+name: TalkieMeetingRecorder
+options:
+  bundleIdPrefix: to.talkie
+  deploymentTarget:
+    macOS: "14.4"
+  developmentLanguage: en
+  createIntermediateGroups: true
+
+configs:
+  Debug: debug
+  Release: release
+
+configFiles:
+  Debug: ../../../Config/Signing.xcconfig
+  Release: ../../../Config/Signing.xcconfig
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: $(TALKIE_DEVELOPMENT_TEAM)
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    ARCHS: arm64
+    MARKETING_VERSION: "2.6.9"
+    CURRENT_PROJECT_VERSION: "62"
+  configs:
+    Debug:
+      PRODUCT_BUNDLE_IDENTIFIER: $(TALKIE_MAC_RECORDER_BUNDLE_ID_DEBUG)
+    Release:
+      PRODUCT_BUNDLE_IDENTIFIER: $(TALKIE_MAC_RECORDER_BUNDLE_ID)
+      CODE_SIGN_IDENTITY: $(TALKIE_DEVELOPER_ID_APP)
+      "CODE_SIGN_IDENTITY[sdk=macosx*]": $(TALKIE_DEVELOPER_ID_APP)
+      CODE_SIGN_STYLE: Manual
+      DEAD_CODE_STRIPPING: YES
+      COPY_PHASE_STRIP: YES
+      SWIFT_OPTIMIZATION_LEVEL: -Osize
+
+packages:
+  TalkieKit:
+    path: ../TalkieKit
+
+targets:
+  TalkieMeetingRecorder:
+    type: application
+    platform: macOS
+    sources:
+      - path: TalkieMeetingRecorder
+        type: group
+    dependencies:
+      - package: TalkieKit
+        product: TalkieMeetingCore
+    info:
+      path: TalkieMeetingRecorder/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSUIElement: true
+        NSMicrophoneUsageDescription: "Talkie Meeting Recorder captures your microphone for the meeting you asked Talkie to record."
+        NSAudioCaptureUsageDescription: "Talkie Meeting Recorder captures the meeting app's audio for the meeting you asked Talkie to record."
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: TalkieMeetingRecorder/TalkieMeetingRecorder.entitlements
+        INFOPLIST_KEY_CFBundleDisplayName: "Talkie Meeting Recorder"
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+
+schemes:
+  TalkieMeetingRecorder:
+    build:
+      targets:
+        TalkieMeetingRecorder: all
+    run:
+      config: Debug
+    archive:
+      config: Release

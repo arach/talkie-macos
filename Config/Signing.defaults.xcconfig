@@ -1,0 +1,41 @@
+// Default Talkie signing identifiers.
+// Fresh source checkouts build unsigned by default. Use
+// Config/Signing.local.xcconfig for machine-local Apple team IDs,
+// signed local builds, or per-account overrides.
+
+TALKIE_DEVELOPMENT_TEAM =
+TALKIE_CODE_SIGNING_ALLOWED = NO
+TALKIE_CODE_SIGNING_REQUIRED = NO
+TALKIE_CODE_SIGN_STYLE = Automatic
+TALKIE_CODE_SIGN_IDENTITY = Apple Development
+
+// Agent-specific overrides. The TalkieAgent target reads these directly so its
+// signing can be enabled independently of the other macOS targets (Talkie,
+// MeetingRecorder), which is required for stable TCC grants on dev builds.
+TALKIE_AGENT_CODE_SIGNING_ALLOWED = $(TALKIE_CODE_SIGNING_ALLOWED)
+TALKIE_AGENT_CODE_SIGNING_REQUIRED = $(TALKIE_CODE_SIGNING_REQUIRED)
+
+CODE_SIGNING_ALLOWED = $(TALKIE_CODE_SIGNING_ALLOWED)
+CODE_SIGNING_REQUIRED = $(TALKIE_CODE_SIGNING_REQUIRED)
+
+TALKIE_DISPLAY_NAME = $(PRODUCT_NAME)
+TALKIE_APP_IDENTIFIER = to.talkie.app
+
+TALKIE_MAC_CORE_BUNDLE_ID = to.talkie.app.mac
+TALKIE_MAC_CORE_BUNDLE_ID_DEBUG = to.talkie.app.mac.dev
+TALKIE_MAC_AGENT_BUNDLE_ID = to.talkie.app.agent
+TALKIE_MAC_AGENT_BUNDLE_ID_DEBUG = to.talkie.agent.dev
+TALKIE_MAC_AGENT_TESTS_BUNDLE_ID = to.talkie.agent.tests
+TALKIE_MAC_AGENT_UITESTS_BUNDLE_ID = to.talkie.agent.uitests
+TALKIE_MAC_RECORDER_BUNDLE_ID = to.talkie.recorder
+TALKIE_MAC_RECORDER_BUNDLE_ID_DEBUG = to.talkie.recorder.dev
+
+// Keychain access group shared by Talkie and TalkieAgent (TLK-039). Both
+// targets declare it in their entitlements so provider credentials can live in
+// the Keychain instead of the plaintext TalkieSharedSettings mirror. Empty team
+// on fresh checkouts is harmless: those builds are unsigned, so entitlements
+// are never applied.
+TALKIE_KEYCHAIN_SHARED_GROUP = $(TALKIE_DEVELOPMENT_TEAM).to.talkie.shared
+
+TALKIE_MAC_APP_GROUP = group.to.talkie.app.mac
+TALKIE_MAC_SHARED_SETTINGS_SUITE = to.talkie.app.shared

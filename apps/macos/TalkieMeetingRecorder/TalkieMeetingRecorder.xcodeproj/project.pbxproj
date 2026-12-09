@@ -1,0 +1,380 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		2B73E512418552B706A48755 /* EngineMicSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3E55347C302D64514F487E9 /* EngineMicSource.swift */; };
+		79AC45DA3EB3904153CA539F /* ControlServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8900AF1F73F648FBBD52D67A /* ControlServer.swift */; };
+		820F635EF5F6B771CFDDCE69 /* TalkieMeetingCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2A392B47594D0F097C86D9D5 /* TalkieMeetingCore */; };
+		A3C41B0A05E8B6D3A9682794 /* RecorderRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F9C3336282E213ED22D32BE /* RecorderRuntime.swift */; };
+		D0F0A0BA75049C6F63B0F883 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7635B1E5AE93A111F3B497FF /* main.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		1EB92AF10BE456B881A901DB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		52E553B43D8D06F17F7258DE /* TalkieMeetingRecorder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TalkieMeetingRecorder.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		62D937A16C762AA1F7DF24C7 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		6F9C3336282E213ED22D32BE /* RecorderRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecorderRuntime.swift; sourceTree = "<group>"; };
+		7635B1E5AE93A111F3B497FF /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		85F830362A302E4DF07DA583 /* TalkieMeetingRecorder.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TalkieMeetingRecorder.entitlements; sourceTree = "<group>"; };
+		8900AF1F73F648FBBD52D67A /* ControlServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlServer.swift; sourceTree = "<group>"; };
+		972DEF4B20204E5DFA5C573B /* TalkieKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TalkieKit; path = ../TalkieKit; sourceTree = SOURCE_ROOT; };
+		D3E55347C302D64514F487E9 /* EngineMicSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineMicSource.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3BA58B299F610BFFE4F745D8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				820F635EF5F6B771CFDDCE69 /* TalkieMeetingCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		26052B7A3CB1AB374BF21E95 /* talkie */ = {
+			isa = PBXGroup;
+			children = (
+				6DCCA44612987660E98F5ABB /* Config */,
+			);
+			name = talkie;
+			path = ../../..;
+			sourceTree = "<group>";
+		};
+		3DD1A6B40F5627C085A9C7F1 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				52E553B43D8D06F17F7258DE /* TalkieMeetingRecorder.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		599D4E6F0743A23EE55BBC5E /* TalkieMeetingRecorder */ = {
+			isa = PBXGroup;
+			children = (
+				8900AF1F73F648FBBD52D67A /* ControlServer.swift */,
+				D3E55347C302D64514F487E9 /* EngineMicSource.swift */,
+				1EB92AF10BE456B881A901DB /* Info.plist */,
+				7635B1E5AE93A111F3B497FF /* main.swift */,
+				6F9C3336282E213ED22D32BE /* RecorderRuntime.swift */,
+				85F830362A302E4DF07DA583 /* TalkieMeetingRecorder.entitlements */,
+			);
+			path = TalkieMeetingRecorder;
+			sourceTree = "<group>";
+		};
+		673BAB1031A4DCEDCE6D681A = {
+			isa = PBXGroup;
+			children = (
+				8075AFD1F4768ACA676DDF5F /* Packages */,
+				26052B7A3CB1AB374BF21E95 /* talkie */,
+				599D4E6F0743A23EE55BBC5E /* TalkieMeetingRecorder */,
+				3DD1A6B40F5627C085A9C7F1 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		6DCCA44612987660E98F5ABB /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				62D937A16C762AA1F7DF24C7 /* Signing.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		8075AFD1F4768ACA676DDF5F /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				972DEF4B20204E5DFA5C573B /* TalkieKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		019268C90A79BB559500290B /* TalkieMeetingRecorder */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 15A0CC0D168BE31ED5030A95 /* Build configuration list for PBXNativeTarget "TalkieMeetingRecorder" */;
+			buildPhases = (
+				76F5614672F93298E60EAED6 /* Sources */,
+				3BA58B299F610BFFE4F745D8 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TalkieMeetingRecorder;
+			packageProductDependencies = (
+				2A392B47594D0F097C86D9D5 /* TalkieMeetingCore */,
+			);
+			productName = TalkieMeetingRecorder;
+			productReference = 52E553B43D8D06F17F7258DE /* TalkieMeetingRecorder.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		12B9183911C68795FBBB639E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					019268C90A79BB559500290B = {
+						DevelopmentTeam = "$(TALKIE_DEVELOPMENT_TEAM)";
+					};
+				};
+			};
+			buildConfigurationList = C29CE43A669B55A81EBAE332 /* Build configuration list for PBXProject "TalkieMeetingRecorder" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 673BAB1031A4DCEDCE6D681A;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				9CD83D6015352FAD764BAE51 /* XCLocalSwiftPackageReference "../TalkieKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				019268C90A79BB559500290B /* TalkieMeetingRecorder */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		76F5614672F93298E60EAED6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				79AC45DA3EB3904153CA539F /* ControlServer.swift in Sources */,
+				2B73E512418552B706A48755 /* EngineMicSource.swift in Sources */,
+				A3C41B0A05E8B6D3A9682794 /* RecorderRuntime.swift in Sources */,
+				D0F0A0BA75049C6F63B0F883 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		26CB56D521ACF2F2612F9FA7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = TalkieMeetingRecorder/TalkieMeetingRecorder.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = TalkieMeetingRecorder/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Talkie Meeting Recorder";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		3C9791C3AF925A6720BF234D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 62D937A16C762AA1F7DF24C7 /* Signing.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 62;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "$(TALKIE_DEVELOPMENT_TEAM)";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.4;
+				MARKETING_VERSION = 2.6.9;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TALKIE_MAC_RECORDER_BUNDLE_ID_DEBUG)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		C7222AF06281FA240043D81F /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 62D937A16C762AA1F7DF24C7 /* Signing.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "$(TALKIE_DEVELOPER_ID_APP)";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "$(TALKIE_DEVELOPER_ID_APP)";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = YES;
+				CURRENT_PROJECT_VERSION = 62;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "$(TALKIE_DEVELOPMENT_TEAM)";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.4;
+				MARKETING_VERSION = 2.6.9;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TALKIE_MAC_RECORDER_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-Osize";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		EC0F80645593C503F94F97E4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = TalkieMeetingRecorder/TalkieMeetingRecorder.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = TalkieMeetingRecorder/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Talkie Meeting Recorder";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		15A0CC0D168BE31ED5030A95 /* Build configuration list for PBXNativeTarget "TalkieMeetingRecorder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				26CB56D521ACF2F2612F9FA7 /* Debug */,
+				EC0F80645593C503F94F97E4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C29CE43A669B55A81EBAE332 /* Build configuration list for PBXProject "TalkieMeetingRecorder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3C9791C3AF925A6720BF234D /* Debug */,
+				C7222AF06281FA240043D81F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		9CD83D6015352FAD764BAE51 /* XCLocalSwiftPackageReference "../TalkieKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../TalkieKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2A392B47594D0F097C86D9D5 /* TalkieMeetingCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TalkieMeetingCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 12B9183911C68795FBBB639E /* Project object */;
+}

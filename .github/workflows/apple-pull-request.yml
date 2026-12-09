@@ -1,0 +1,110 @@
+name: Apple Build Checks
+
+# Hosted runner usage is opt in. Start this workflow manually from Actions.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  architecture-boundaries:
+    name: Architecture boundaries
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Keep legacy memo dependencies frozen
+        run: scripts/ci/check-legacy-recordings-boundary.sh
+
+      - name: Enforce shared Vox speech boundary
+        run: scripts/ci/check-vox-speech-boundary.sh
+
+      - name: Test isolated operator installer safety
+        run: |
+          python3 scripts/tests/test-vox-operator-installer.py
+          python3 scripts/tests/test-vox-smoke-command.py
+
+      - name: Test shared runtime contracts
+        run: |
+          swift test --package-path apps/macos/TalkieKit --filter TalkieNetworkEndpointsTests
+          swift test --package-path apps/macos/TalkieKit --filter TalkieObjectReaderTests
+          swift test --package-path apps/macos/TalkieKit --filter 'VoxOperatorTestProfileTests|SpeechRequestOwnershipTests|TalkieEnvironmentTests|VoxSpeechTests|VoxSystemVoiceCatalogTests|LegacySpeechModelCleanupTests|PCMVoiceActivityDetectorTests|VoxAnnotationProviderTests|AnnotationProviderFactoryTests|MeetingMergerTests|SpeechProcessingBudgetTests|SharedSpeechPreparationTests|TranscriptParagraphTimingTests'
+          swift test --package-path apps/macos/TalkieEngineCore --filter 'StreamingASRServiceTests|SpeechPreparationFacadeTests'
+          swift build --package-path apps/macos/TalkieEngineCore --product talkie-speech-probe
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.0'
+
+      - name: Install TalkieServer dependencies
+        working-directory: apps/macos/TalkieServer
+        # Keep dependency installation passive on runners.
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Test TalkieServer contracts
+        working-directory: apps/macos/TalkieServer
+        run: bun test
+
+  macos:
+    name: Build macOS apps
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.0'
+
+      - name: Select Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d /Applications/Xcode_26.4.0.app ]; then
+            sudo xcode-select -s /Applications/Xcode_26.4.0.app
+          else
+            sudo xcode-select -s /Applications/Xcode.app
+          fi
+          xcodebuild -version
+
+      - name: Resolve public native packages
+        shell: bash
+        run: ./scripts/prepare-local-package-checkouts.sh
+
+      - name: Build macOS app targets
+        run: scripts/ci/build-apple-smoke.sh macos
+
+      - name: Build isolated Vox operator variant
+        run: |
+          TALKIE_VOX_TEST_BUILD=1 \
+          TALKIE_SMOKE_DERIVED_DATA_DIR="$HOME/Library/Caches/codex-builds/talkie-vox-operator-smoke" \
+          scripts/ci/build-apple-smoke.sh macos
+
+      - name: Verify isolated product identities and permission names
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import plistlib
+          root = Path.home() / "Library/Caches/codex-builds/talkie-vox-operator-smoke"
+          identities = {"Talkie": "to.talkie.app.mac.vox.dev", "TalkieAgent": "to.talkie.agent.vox.dev",
+                        "TalkieMeetingRecorder": "to.talkie.recorder.vox.dev", "TalkieHeadless": "to.talkie.app.headless.vox.dev"}
+          for product, identifier in identities.items():
+              path = root / product / "Build/Products/Debug" / (product + ".app/Contents/Info.plist")
+              data = plistlib.loads(path.read_bytes())
+              assert data["CFBundleIdentifier"] == identifier, (product, "bundle identity")
+              if product != "TalkieHeadless":
+                  assert data["CFBundleDisplayName"] == product + " Vox Test", (product, "permission name")
+          PY

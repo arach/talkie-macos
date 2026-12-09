@@ -1,0 +1,559 @@
+//
+//  ScreenshotTray.swift
+//  Talkie
+//
+//  Staging area for screenshots captured via Hyper+S.
+//  Accumulates captures for review, saving as a Capture, or discard.
+//  Persists metadata to ~/Library/Application Support/Talkie/Tray/screenshots/manifest.json
+//  so tray captures survive app restarts.
+//
+
+import AppKit
+import ImageIO
+import TalkieKit
+
+extension CaptureMode: Codable {}
+
+// MARK: - Tray Directory
+
+private let screenshotTrayDir: URL = {
+    let dir = TalkieEnvironment.current.appSupportDirectory
+        .appending(path: "Tray", directoryHint: .isDirectory)
+        .appending(path: "screenshots", directoryHint: .isDirectory)
+    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    return dir
+}()
+
+// MARK: - Tray Screenshot
+
+struct TrayScreenshot: Identifiable, Codable {
+    let id: UUID
+    let capturedAt: Date
+    let mode: CaptureMode
+    let width: Int
+    let height: Int
+    let filename: String
+    let windowTitle: String?
+    let appName: String?
+    /// Bundle identifier of the app active at capture time (region/fullscreen
+    /// captures carry the frontmost app; window captures carry the owner).
+    let appBundleID: String?
+    let displayName: String?
+    /// Whether this item remains in the tray when unpinned items are cleared.
+    var pinned: Bool
+    /// Cached OCR result from an explicit user action (nil = not attempted, empty = no text found).
+    var ocrText: String?
+    /// Scaled-down thumbnail for display, generated async from disk
+    var thumbnail: NSImage?
+
+    var tempURL: URL {
+        screenshotTrayDir.appendingPathComponent(filename)
+    }
+
+    var image: NSImage? { thumbnail }
+
+    /// Load full PNG data from disk on demand (for clipboard copy). Not kept in memory.
+    func loadData() -> Data? {
+        try? Data(contentsOf: tempURL)
+    }
+
+    // Codable — exclude thumbnail (regenerated on restore)
+    enum CodingKeys: String, CodingKey {
+        case id, capturedAt, mode, width, height, filename, windowTitle, appName, appBundleID, displayName, pinned, ocrText
+    }
+
+    init(id: UUID, capturedAt: Date, mode: CaptureMode, width: Int, height: Int,
+         filename: String, windowTitle: String? = nil, appName: String? = nil,
+         appBundleID: String? = nil, displayName: String? = nil, pinned: Bool = false,
+         ocrText: String? = nil, thumbnail: NSImage? = nil) {
+        self.id = id
+        self.capturedAt = capturedAt
+        self.mode = mode
+        self.width = width
+        self.height = height
+        self.filename = filename
+        self.windowTitle = windowTitle
+        self.appName = appName
+        self.appBundleID = appBundleID
+        self.displayName = displayName
+        self.pinned = pinned
+        self.ocrText = ocrText
+        self.thumbnail = thumbnail
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        capturedAt = try c.decode(Date.self, forKey: .capturedAt)
+        mode = try c.decode(CaptureMode.self, forKey: .mode)
+        width = try c.decode(Int.self, forKey: .width)
+        height = try c.decode(Int.self, forKey: .height)
+        filename = try c.decode(String.self, forKey: .filename)
+        windowTitle = try c.decodeIfPresent(String.self, forKey: .windowTitle)
+        appName = try c.decodeIfPresent(String.self, forKey: .appName)
+        appBundleID = try c.decodeIfPresent(String.self, forKey: .appBundleID)
+        displayName = try c.decodeIfPresent(String.self, forKey: .displayName)
+        pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
+        ocrText = try c.decodeIfPresent(String.self, forKey: .ocrText)
+        thumbnail = nil
+    }
+}
+
+// MARK: - Screenshot Tray
+
+@MainActor
+@Observable
+final class ScreenshotTray {
+    static let shared = ScreenshotTray()
+
+    private(set) var items: [TrayScreenshot] = []
+    @ObservationIgnored
+    private var externalMutationObserver: Any?
+    private var manifestSaveTask: Task<Void, Never>?
+    private var manifestSaveGeneration: UInt64 = 0
+    private let captureHotPathLoggingEnabled = ProcessInfo.processInfo.environment["CAPTURE_PERF"] == "1"
+
+    /// One-time migration from old Buffer/ path to Tray/
+    private static func migrateFromBufferIfNeeded() {
+        let fm = FileManager.default
+        let appSupport = TalkieEnvironment.current.appSupportDirectory
+        let oldDir = appSupport.appendingPathComponent("Buffer/screenshots", isDirectory: true)
+        let newDir = appSupport.appendingPathComponent("Tray/screenshots", isDirectory: true)
+        guard fm.fileExists(atPath: oldDir.path), !fm.fileExists(atPath: newDir.path) else { return }
+        do {
+            try fm.createDirectory(at: newDir.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try fm.moveItem(at: oldDir, to: newDir)
+            Log(.system).info("Migrated screenshot tray from Buffer/ to Tray/")
+        } catch {
+            Log(.system).error("Screenshot tray migration failed: \(error)")
+        }
+    }
+
+    var count: Int { items.count }
+    var isEmpty: Bool { items.isEmpty }
+    var isNotEmpty: Bool { !items.isEmpty }
+
+    // MARK: - Pin State
+
+    /// Items eligible for clearing while pinned items remain in the tray.
+    var unpinnedItems: [TrayScreenshot] { items.filter { !$0.pinned } }
+    var unpinnedCount: Int { items.filter { !$0.pinned }.count }
+    var pinnedCount: Int { items.filter(\.pinned).count }
+    var hasUnpinnedItems: Bool { items.contains { !$0.pinned } }
+
+    func togglePinned(id: UUID) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        items[index].pinned.toggle()
+        saveManifest()
+    }
+
+    func cacheOCRText(_ text: String, for id: UUID) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        items[index].ocrText = text
+        saveManifest()
+    }
+
+    /// Remove unpinned items from disk and array after successful delivery.
+    /// Pinned items remain in the tray.
+    func clearUnpinned() {
+        let unpinned = items.filter { !$0.pinned }
+        for item in unpinned {
+            try? FileManager.default.removeItem(at: item.tempURL)
+            TKSidecarStore.delete(forAsset: item.tempURL)
+        }
+        items.removeAll { !$0.pinned }
+        saveManifest()
+        Log(.system).info("Cleared \(unpinned.count) unpinned screenshots, \(items.count) pinned remaining")
+    }
+
+    /// Remove specific items by ID from disk and array.
+    func clearItems(ids: Set<UUID>) {
+        let toRemove = items.filter { ids.contains($0.id) }
+        for item in toRemove {
+            try? FileManager.default.removeItem(at: item.tempURL)
+            TKSidecarStore.delete(forAsset: item.tempURL)
+        }
+        items.removeAll { ids.contains($0.id) }
+        saveManifest()
+        Log(.system).info("Cleared \(toRemove.count) screenshots by ID, \(items.count) remaining")
+    }
+
+    private static var manifestURL: URL {
+        screenshotTrayDir.appendingPathComponent("manifest.json")
+    }
+
+    private init() {
+        Self.migrateFromBufferIfNeeded()
+        restoreFromDisk()
+        observeExternalTrayMutations()
+    }
+
+    private func observeExternalTrayMutations() {
+        externalMutationObserver = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name(LiveTrayNotifications.assetsDidChange),
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.reloadAfterExternalMutation()
+            }
+        }
+    }
+
+    private func reloadAfterExternalMutation() {
+        manifestSaveTask?.cancel()
+        manifestSaveTask = nil
+        manifestSaveGeneration &+= 1
+        restoreFromDisk()
+    }
+
+    // MARK: - Add
+
+    /// Add a captured screenshot to the buffer.
+    func add(data: Data, width: Int, height: Int, mode: CaptureMode,
+             windowTitle: String? = nil, appName: String? = nil, appBundleID: String? = nil,
+             displayName: String? = nil, initialThumbnail: CGImage? = nil) async {
+        _ = await addReturningItem(
+            data: data,
+            width: width,
+            height: height,
+            mode: mode,
+            windowTitle: windowTitle,
+            appName: appName,
+            appBundleID: appBundleID,
+            displayName: displayName,
+            initialThumbnail: initialThumbnail
+        )
+    }
+
+    /// Add a captured screenshot to the tray and return the stored item.
+    func addReturningItem(data: Data, width: Int, height: Int, mode: CaptureMode,
+                          windowTitle: String? = nil, appName: String? = nil, appBundleID: String? = nil,
+                          displayName: String? = nil, initialThumbnail: CGImage? = nil) async -> TrayScreenshot? {
+        let itemId = UUID()
+        let capturedAt = Date()
+        let filename = CaptureFilenameFormatter.screenshotFilename(
+            id: itemId,
+            capturedAt: capturedAt,
+            mode: mode.rawValue,
+            width: width,
+            height: height,
+            windowTitle: windowTitle,
+            appName: appName,
+            displayName: displayName
+        )
+        let fileURL = screenshotTrayDir.appendingPathComponent(filename)
+        let providedThumbnail = initialThumbnail.map(Self.nsImage(from:))
+        let thumbnailTask: Task<NSImage?, Never>? = if providedThumbnail == nil {
+            Task.detached(priority: .userInitiated) {
+                Self.generateThumbnail(from: data)
+            }
+        } else {
+            nil
+        }
+
+        let writeError = await Task.detached(priority: .userInitiated) { () -> Error? in
+            do {
+                try data.write(to: fileURL, options: .atomic)
+                return nil
+            } catch {
+                return error
+            }
+        }.value
+        if let writeError {
+            Log(.system).error("Failed to write tray screenshot: \(writeError)")
+            return nil
+        }
+
+        let displayThumbnail: NSImage?
+        if let providedThumbnail {
+            displayThumbnail = providedThumbnail
+        } else {
+            displayThumbnail = await thumbnailTask?.value
+        }
+
+        let item = TrayScreenshot(
+            id: itemId,
+            capturedAt: capturedAt,
+            mode: mode,
+            width: width,
+            height: height,
+            filename: filename,
+            windowTitle: windowTitle,
+            appName: appName,
+            appBundleID: appBundleID,
+            displayName: displayName,
+            thumbnail: displayThumbnail
+        )
+
+        items.append(item)
+        saveManifest()
+        if captureHotPathLoggingEnabled {
+            Log(.system).info("Screenshot added to tray (\(count) total), \(width)x\(height) mode=\(mode.rawValue)")
+        }
+
+        // Fallback only: fresh captures should publish with a thumbnail already set.
+        if displayThumbnail == nil {
+            Task {
+                let thumb = await Task.detached(priority: .utility) {
+                    Self.generateThumbnail(for: fileURL)
+                }.value
+                if let idx = self.items.firstIndex(where: { $0.id == itemId }) {
+                    self.items[idx].thumbnail = thumb
+                }
+            }
+        }
+
+        // Fire-and-forget augmentation pipeline. Writes a TKSidecar to
+        // `<dir>/.tk/<basename>.json` once registered augmenters
+        // complete. Never blocks the drag-handle / tray-publish path.
+        // OCR is intentionally not scheduled here; tray text extraction is on-demand.
+        MediaAugmentationService.shared.enqueue(
+            AugmentationTask(
+                assetURL: fileURL,
+                assetKind: .image,
+                context: contextForAugmentation(item: item)
+            )
+        )
+
+        return item
+    }
+
+    /// Scale down an image from disk for display. Thread-safe (no lockFocus).
+    nonisolated static func generateThumbnail(for url: URL, maxSize: CGFloat = 400) -> NSImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        return generateThumbnail(from: source, maxSize: maxSize)
+    }
+
+    /// Scale down PNG data for display. Thread-safe (no lockFocus).
+    nonisolated static func generateThumbnail(from data: Data, maxSize: CGFloat = 400) -> NSImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        return generateThumbnail(from: source, maxSize: maxSize)
+    }
+
+    nonisolated private static func generateThumbnail(from source: CGImageSource, maxSize: CGFloat) -> NSImage? {
+        let options: [CFString: Any] = [
+            kCGImageSourceThumbnailMaxPixelSize: maxSize,
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return nsImage(from: cgImage)
+    }
+
+    nonisolated private static func nsImage(from cgImage: CGImage) -> NSImage {
+        return NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
+    }
+
+    // MARK: - Drain to Capture
+
+    /// Create a new Capture TalkieObject from all buffered screenshots.
+    /// Canonical text stays empty — OCR is opt-in, attached as provenance segments.
+    func drainToCapture() async -> TalkieObject? {
+        guard !items.isEmpty else { return nil }
+
+        let captureId = UUID()
+        var screenshots: [RecordingScreenshot] = []
+
+        let baseTime = items.first!.capturedAt
+        for (index, item) in items.enumerated() {
+            let timestampMs = index == 0 ? 0 : Int(item.capturedAt.timeIntervalSince(baseTime) * 1000)
+
+            guard let data = item.loadData(),
+                  let savedURL = ScreenshotStorage.save(
+                    data,
+                    recordingId: captureId,
+                    timestampMs: timestampMs,
+                    index: index,
+                    capturedAt: item.capturedAt,
+                    captureMode: item.mode.rawValue,
+                    width: item.width,
+                    height: item.height,
+                    windowTitle: item.windowTitle,
+                    appName: item.appName,
+                    displayName: item.displayName
+                  ) else {
+                continue
+            }
+
+            screenshots.append(RecordingScreenshot(
+                filename: savedURL.lastPathComponent,
+                timestampMs: timestampMs,
+                captureMode: item.mode.rawValue,
+                width: item.width,
+                height: item.height,
+                windowTitle: item.windowTitle,
+                appName: item.appName,
+                appBundleID: item.appBundleID,
+                displayName: item.displayName
+            ))
+
+            // Augment the canonical saved URL — tray-side sidecar
+            // (if any) gets cleaned by cleanBufferFiles below.
+            MediaAugmentationService.shared.enqueue(
+                AugmentationTask(
+                    assetURL: savedURL,
+                    assetKind: .image,
+                    context: contextForAugmentation(item: item)
+                )
+            )
+        }
+
+        guard !screenshots.isEmpty else { return nil }
+
+        var capture = TalkieObject.newCapture(id: captureId)
+        var assets = capture.assets ?? TalkieObjectAssets()
+        assets.screenshots = screenshots
+        capture.assetsJSON = assets.toJSON()
+
+        do {
+            let repository = TalkieObjectRepository()
+            try await repository.saveRecording(capture)
+            await RecordingsViewModel.shared.loadRecordings()
+
+            let drained = items.count
+            cleanBufferFiles()
+            items.removeAll()
+            saveManifest()
+            NotificationCenter.default.post(name: .init("NotesDidChange"), object: nil)
+            Log(.system).info("Created capture from \(drained) tray screenshots: \(captureId.uuidString.prefix(8))")
+
+            return capture
+        } catch {
+            Log(.system).error("Failed to save capture: \(error)")
+            return nil
+        }
+    }
+
+    // MARK: - Remove / Clear
+
+    /// Remove a single item from the buffer.
+    func remove(id: UUID) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        let item = items.remove(at: index)
+        try? FileManager.default.removeItem(at: item.tempURL)
+        // Clean up the TK sidecar so `.tk/` doesn't accumulate orphans
+        // every time the user removes a capture from the tray.
+        TKSidecarStore.delete(forAsset: item.tempURL)
+        saveManifest()
+        Log(.system).info("Removed tray screenshot, \(count) remaining")
+    }
+
+    /// Discard all buffered screenshots.
+    func clear() {
+        cleanBufferFiles()
+        items.removeAll()
+        saveManifest()
+        Log(.system).info("Screenshot tray cleared")
+    }
+
+    // MARK: - Persistence
+
+    private func saveManifest() {
+        let snapshot = items
+        let manifestURL = Self.manifestURL
+        manifestSaveGeneration &+= 1
+        let generation = manifestSaveGeneration
+
+        manifestSaveTask?.cancel()
+        manifestSaveTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(120))
+            guard let self, !Task.isCancelled, generation == self.manifestSaveGeneration else { return }
+
+            let writeError = await Task.detached(priority: .utility) { () -> Error? in
+                do {
+                    let encoder = JSONEncoder()
+                    encoder.dateEncodingStrategy = .iso8601
+                    let data = try encoder.encode(snapshot)
+                    try data.write(to: manifestURL, options: .atomic)
+                    return nil
+                } catch {
+                    return error
+                }
+            }.value
+
+            if let writeError {
+                Log(.system).error("Failed to save screenshot manifest: \(writeError)")
+            }
+
+            if generation == self.manifestSaveGeneration {
+                self.manifestSaveTask = nil
+            }
+        }
+    }
+
+    private func restoreFromDisk() {
+        let url = Self.manifestURL
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            items = []
+            return
+        }
+
+        do {
+            let data = try Data(contentsOf: url)
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .iso8601
+            let decoded = try decoder.decode([TrayScreenshot].self, from: data)
+
+            // Verify files still exist on disk, skip orphans
+            let valid = decoded.filter { item in
+                let exists = FileManager.default.fileExists(atPath: item.tempURL.path)
+                if !exists {
+                    Log(.system).debug("Skipping orphaned tray screenshot manifest entry: \(item.filename)")
+                }
+                return exists
+            }
+
+            items = valid
+
+            if !items.isEmpty {
+                Log(.system).info("Restored \(items.count) tray screenshot(s) from disk")
+
+                // Regenerate thumbnails async. OCR stays on-demand so restoring
+                // a large tray cannot become a launch-time Vision backlog.
+                for item in items {
+                    Task {
+                        let thumb = await Task.detached(priority: .utility) {
+                            Self.generateThumbnail(for: item.tempURL)
+                        }.value
+                        if let idx = self.items.firstIndex(where: { $0.id == item.id }) {
+                            self.items[idx].thumbnail = thumb
+                        }
+                    }
+                }
+            }
+
+            // Clean up manifest if we dropped orphans
+            if valid.count < decoded.count {
+                saveManifest()
+            }
+        } catch {
+            Log(.system).error("Failed to restore screenshot manifest: \(error)")
+        }
+    }
+
+    // MARK: - Private
+
+    private func cleanBufferFiles() {
+        for item in items {
+            try? FileManager.default.removeItem(at: item.tempURL)
+            TKSidecarStore.delete(forAsset: item.tempURL)
+        }
+    }
+
+    /// Build the augmentation context for a tray item. Pulled out so
+    /// each enqueue site (initial capture and drain-to-capture)
+    /// supplies the same keys — augmenters can rely
+    /// on a stable shape.
+    fileprivate func contextForAugmentation(item: TrayScreenshot) -> TKAugmentationContext {
+        var context = TKAugmentationContext()
+        if let title = item.windowTitle  { context["window.title"]    = title }
+        if let app   = item.appName      { context["window.app"]      = app }
+        if let bundle = item.appBundleID { context["window.bundleId"] = bundle }
+        if let disp  = item.displayName  { context["screen.name"]     = disp }
+        context["capture.mode"] = item.mode.rawValue
+        context["asset.width"]  = String(item.width)
+        context["asset.height"] = String(item.height)
+        return context
+    }
+}

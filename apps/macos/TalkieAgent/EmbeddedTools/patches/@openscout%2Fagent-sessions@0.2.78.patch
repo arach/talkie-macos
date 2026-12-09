@@ -1,0 +1,178 @@
+diff --git a/dist/adapters/claude-code/adapter.js b/dist/adapters/claude-code/adapter.js
+index ce5efff3a44556ee8b07c08b2c0a6edf14903eca..d74519f2ef43ed97b4ba82eae74f07a991b982e4 100644
+--- a/dist/adapters/claude-code/adapter.js
++++ b/dist/adapters/claude-code/adapter.js
+@@ -73,11 +73,38 @@ export class ClaudeCodeAdapter extends BaseAdapter {
+             "--input-format", "stream-json",
+             "--output-format", "stream-json",
+             "--include-partial-messages",
++            // Claude Code requires --verbose with --print + stream-json output.
++            "--verbose",
+         ];
+-        const model = this.config.options?.["model"];
++        const opts = this.config.options ?? {};
++        const model = opts["model"];
+         if (model) {
+             args.push("--model", model);
+         }
++        // Lean-session options (Talkie patch). Each is opt-in; absent means CLI default.
++        if (typeof opts["systemPrompt"] === "string" && opts["systemPrompt"].trim()) {
++            args.push("--system-prompt", opts["systemPrompt"]);
++        }
++        if (typeof opts["appendSystemPrompt"] === "string" && opts["appendSystemPrompt"].trim()) {
++            args.push("--append-system-prompt", opts["appendSystemPrompt"]);
++        }
++        if (typeof opts["effort"] === "string" && opts["effort"].trim()) {
++            args.push("--effort", opts["effort"]);
++        }
++        if (opts["tools"] !== undefined) {
++            const tools = Array.isArray(opts["tools"]) ? opts["tools"].join(",") : String(opts["tools"]);
++            args.push("--tools", tools);
++        }
++        if (opts["strictMcpConfig"] === true) {
++            args.push("--strict-mcp-config");
++        }
++        if (opts["settingSources"] !== undefined) {
++            const sources = Array.isArray(opts["settingSources"]) ? opts["settingSources"].join(",") : String(opts["settingSources"]);
++            args.push("--setting-sources", sources);
++        }
++        if (opts["persistSession"] === false) {
++            args.push("--no-session-persistence");
++        }
+         // Resume an existing Claude Code session if specified.
+         const resumeId = this.config.options?.["resume"];
+         if (resumeId) {
+@@ -90,8 +117,22 @@ export class ClaudeCodeAdapter extends BaseAdapter {
+             env,
+         });
+         this.process = child;
++        this.stderrTail = [];
++        this.exitError = null;
+         this.readStdout();
+-        child.drainStderr();
++        if (typeof child.readStderrLines === "function") {
++            child.readStderrLines((line) => {
++                const text = line.trim();
++                if (!text)
++                    return;
++                this.stderrTail.push(text);
++                if (this.stderrTail.length > 20)
++                    this.stderrTail.shift();
++            });
++        }
++        else {
++            child.drainStderr();
++        }
+         child.onError((error) => {
+             if (this.process === child && this.session.status !== "closed") {
+                 this.emit("error", error);
+@@ -103,17 +144,40 @@ export class ClaudeCodeAdapter extends BaseAdapter {
+                 return;
+             }
+             if (code !== 0) {
+-                this.emit("error", new Error(`claude exited`
+-                    + (code !== null ? ` with code ${code}` : "")
+-                    + (signal ? ` (${signal})` : "")));
++                const message = this.describeExit(code, signal);
++                this.exitError = message;
++                if (this.currentTurn && this.currentTurn.status !== "stopped") {
++                    this.emitError(this.currentTurn, message);
++                    this.endTurn(this.currentTurn, "failed");
++                }
++                this.emit("error", new Error(message));
+                 this.setStatus("error");
+             }
+         });
+         this.setStatus("active");
+     }
++    describeExit(code, signal) {
++        const head = `claude exited`
++            + (code !== null && code !== undefined ? ` with code ${code}` : "")
++            + (signal ? ` (${signal})` : "");
++        const tail = (this.stderrTail ?? []).slice(-5).join(" | ");
++        return tail ? `${head}: ${tail}` : head;
++    }
+     send(prompt) {
+         if (!this.process?.stdin.writable) {
+-            this.emit("error", new Error("Claude Code process not running"));
++            const message = this.exitError ?? "Claude Code process not running";
++            const turn = {
++                id: crypto.randomUUID(),
++                sessionId: this.session.id,
++                status: "started",
++                startedAt: new Date().toISOString(),
++                blocks: [],
++            };
++            this.currentTurn = turn;
++            this.emit("event", { event: "turn:start", sessionId: this.session.id, turn });
++            this.emitError(turn, message);
++            this.endTurn(turn, "failed");
++            this.emit("error", new Error(message));
+             return;
+         }
+         this.blockIndex = 0;
+@@ -185,9 +249,18 @@ export class ClaudeCodeAdapter extends BaseAdapter {
+     // ---------------------------------------------------------------------------
+     readStdout() {
+         this.process?.readStdoutLines((line) => this.handleStdoutLine(line), () => {
+-            if (this.currentTurn && this.currentTurn.status !== "stopped") {
+-                this.endTurn(this.currentTurn, "completed");
+-            }
++            // stdout closed mid-turn: the process died before a result event.
++            // Wait briefly for the exit code + stderr so the turn fails with the real reason.
++            const turn = this.currentTurn;
++            if (!turn || turn.status === "stopped")
++                return;
++            setTimeout(() => {
++                if (this.currentTurn !== turn)
++                    return;
++                const message = this.exitError ?? this.describeExit(null, null).replace("claude exited", "claude closed its output before finishing the turn");
++                this.emitError(turn, message);
++                this.endTurn(turn, "failed");
++            }, 300);
+         });
+     }
+     handleStdoutLine(line) {
+@@ -273,7 +346,17 @@ export class ClaudeCodeAdapter extends BaseAdapter {
+                 // Turn complete — the stream continues for the next turn.
+                 if (this.currentTurn && this.currentTurn.status !== "stopped") {
+                     this.refreshObservedTopologyAndEmit();
+-                    this.endTurn(this.currentTurn, event.subtype === "error" ? "failed" : "completed");
++                    const failed = event.is_error === true
++                        || (typeof event.subtype === "string" && event.subtype.startsWith("error"));
++                    if (failed) {
++                        const detail = typeof event.result === "string" && event.result.trim()
++                            ? event.result.trim()
++                            : Array.isArray(event.errors) && event.errors.length
++                                ? event.errors.map((e) => typeof e === "string" ? e : e?.message ?? JSON.stringify(e)).join("; ")
++                                : `Claude Code turn failed (${event.subtype ?? "error"})`;
++                        this.emitError(this.currentTurn, detail);
++                    }
++                    this.endTurn(this.currentTurn, failed ? "failed" : "completed");
+                 }
+                 break;
+             }
+diff --git a/dist/runtime/process.js b/dist/runtime/process.js
+index 0a3bd7f0fba65b1352e166a373ea15faeb4f6914..07ecafc5a298fa4f8f1980b1c4306f91e4495c91 100644
+--- a/dist/runtime/process.js
++++ b/dist/runtime/process.js
+@@ -58,6 +58,9 @@ function wrapBunProcess(child) {
+         drainStderr() {
+             drainWebStream(child.stderr);
+         },
++        readStderrLines(onLine, onEnd) {
++            readWebStreamLines(child.stderr, onLine, onEnd);
++        },
+         async waitForExit(timeoutMs) {
+             if (child.exitCode !== null || child.signalCode !== null) {
+                 return true;
+@@ -108,6 +111,9 @@ function wrapNodeProcess(child) {
+         drainStderr() {
+             child.stderr.resume();
+         },
++        readStderrLines(onLine, onEnd) {
++            readNodeStreamLines(child.stderr, onLine, onEnd);
++        },
+         async waitForExit(timeoutMs) {
+             if (child.exitCode !== null || child.signalCode !== null) {
+                 return true;

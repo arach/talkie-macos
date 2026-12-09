@@ -1,0 +1,153 @@
+name: Talkie
+options:
+  bundleIdPrefix: to.talkie.app
+  deploymentTarget:
+    macOS: "26.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+
+configs:
+  Debug: debug
+  Release: release
+
+configFiles:
+  Debug: ../../../Config/Signing.xcconfig
+  Release: ../../../Config/Signing.xcconfig
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: $(TALKIE_DEVELOPMENT_TEAM)
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    ARCHS: arm64  # Apple Silicon only
+  configs:
+    Debug:
+      PRODUCT_BUNDLE_IDENTIFIER: $(TALKIE_MAC_CORE_BUNDLE_ID_DEBUG)
+      URL_SCHEME: talkie-dev
+      ENABLE_HARDENED_RUNTIME: NO
+    Release:
+      PRODUCT_BUNDLE_IDENTIFIER: $(TALKIE_MAC_CORE_BUNDLE_ID)
+      URL_SCHEME: talkie
+      CODE_SIGN_IDENTITY: $(TALKIE_DEVELOPER_ID_APP)
+      "CODE_SIGN_IDENTITY[sdk=macosx*]": $(TALKIE_DEVELOPER_ID_APP)
+      CODE_SIGN_STYLE: Manual
+      PROVISIONING_PROFILE_SPECIFIER: $(TALKIE_MAC_CORE_PROFILE_NAME)
+      # Optimize for size
+      DEAD_CODE_STRIPPING: YES
+      COPY_PHASE_STRIP: YES
+      SWIFT_OPTIMIZATION_LEVEL: -Osize
+
+packages:
+  TalkieKit:
+    path: ../TalkieKit
+  Termini:
+    url: https://github.com/hudsonkit/Termini.git
+    exactVersion: 0.1.2
+  DebugKit:
+    path: ../../../packages/swift/DebugKit
+  GRDB:
+    url: https://github.com/groue/GRDB.swift.git
+    version: 7.8.0
+  WFKit:
+    path: ../../../packages/swift/WFKit
+  hudson:
+    url: https://github.com/hudsonkit/hudson.git
+    revision: a713d03f050e2e9f317450c65fa5d0422b804b06
+
+targets:
+  Talkie:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        type: group
+      - path: Apps
+        type: group
+      - path: Components
+        type: group
+      - path: Data
+        type: group
+        excludes:
+          - "*.md"
+      - path: Database
+        type: group
+      - path: Debug
+        type: group
+        excludes:
+          - "*.md"
+      - path: Extensions
+        type: group
+      - path: Features
+        type: group
+      - path: VoiceEditor
+        type: group
+      - path: Models
+        type: group
+        excludes:
+          - "*.disabled"
+          - "*.md"
+      - path: Resources
+        type: folder
+      - path: Services
+        type: group
+      - path: Stores
+        type: group
+      - path: Views
+        type: group
+        excludes:
+          - "*.disabled"
+          - "*.md"
+      - path: Workflow
+        type: group
+        excludes:
+          - "*.disabled"
+          - "*.md"
+      - Assets.xcassets
+    info:
+      path: Talkie-Info.plist
+      properties:
+        CFBundleDisplayName: $(TALKIE_DISPLAY_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes:
+          - CFBundleURLName: Talkie URL
+            CFBundleURLSchemes:
+              - $(URL_SCHEME)
+        TalkieMacAppGroupIdentifier: $(TALKIE_MAC_APP_GROUP)
+        TalkieSharedSettingsSuite: $(TALKIE_MAC_SHARED_SETTINGS_SUITE)
+        NSCalendarsFullAccessUsageDescription: Talkie checks the calendar event matching a meeting when you ask it to suggest participant names.
+        NSCameraUsageDescription: Talkie uses the camera when you capture camera clips or attach camera media during recordings.
+        ATSApplicationFontsPath: Resources/Fonts/
+    dependencies:
+      - package: TalkieKit
+      - package: Termini
+      - package: DebugKit
+      - package: GRDB
+      - package: WFKit
+      - package: hudson
+        product: HudsonUI
+      - package: hudson
+        product: HudsonShell
+    settings:
+      base:
+        MARKETING_VERSION: "2.6.9"
+        CURRENT_PROJECT_VERSION: "62"
+        INFOPLIST_KEY_CFBundleDisplayName: "Talkie"
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        CODE_SIGN_ENTITLEMENTS: Talkie.entitlements
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.productivity"
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: "Talkie can create reminders when you ask it to."
+        INFOPLIST_KEY_NSCameraUsageDescription: "Talkie uses the camera when you capture camera clips or attach camera media during recordings."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Talkie needs access to your microphone to record voice memos for transcription."
+
+schemes:
+  Talkie:
+    build:
+      targets:
+        Talkie: all
+    run:
+      config: Debug
+    archive:
+      config: Release
